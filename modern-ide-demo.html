@@ -1,0 +1,1082 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modern IDE - Demo</title>
+    <style>
+        /* Design System Variables */
+        :root {
+            /* Dark Theme Colors */
+            --color-bg-primary: #1a1a1a;
+            --color-bg-secondary: #2d2d2d;
+            --color-bg-tertiary: #3d3d3d;
+            --color-bg-elevated: #404040;
+            --color-bg-overlay: rgba(0, 0, 0, 0.8);
+            
+            --color-text-primary: #ffffff;
+            --color-text-secondary: #b3b3b3;
+            --color-text-muted: #808080;
+            --color-text-disabled: #4d4d4d;
+            
+            --color-accent-primary: #007acc;
+            --color-accent-secondary: #0099ff;
+            --color-accent-success: #4caf50;
+            --color-accent-warning: #ff9800;
+            --color-accent-error: #f44336;
+            --color-accent-info: #2196f3;
+            
+            --color-border-primary: #404040;
+            --color-border-secondary: #333333;
+            --color-border-focus: #007acc;
+            
+            /* Typography */
+            --font-family-primary: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            --font-family-mono: 'Consolas', 'Monaco', 'Courier New', monospace;
+            
+            --font-size-xs: 0.75rem;
+            --font-size-sm: 0.875rem;
+            --font-size-base: 1rem;
+            --font-size-lg: 1.125rem;
+            --font-size-xl: 1.25rem;
+            
+            /* Spacing */
+            --spacing-xs: 0.25rem;
+            --spacing-sm: 0.5rem;
+            --spacing-md: 1rem;
+            --spacing-lg: 1.5rem;
+            --spacing-xl: 2rem;
+            
+            /* Shadows */
+            --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.1);
+            --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.1);
+            
+            /* Transitions */
+            --transition-fast: 0.15s ease;
+            --transition-normal: 0.3s ease;
+            --transition-slow: 0.5s ease;
+        }
+
+        /* Light Theme Override */
+        [data-theme="light"] {
+            --color-bg-primary: #ffffff;
+            --color-bg-secondary: #f5f5f5;
+            --color-bg-tertiary: #e0e0e0;
+            --color-bg-elevated: #ffffff;
+            --color-bg-overlay: rgba(255, 255, 255, 0.9);
+            
+            --color-text-primary: #1a1a1a;
+            --color-text-secondary: #4d4d4d;
+            --color-text-muted: #808080;
+            --color-text-disabled: #b3b3b3;
+            
+            --color-border-primary: #e0e0e0;
+            --color-border-secondary: #cccccc;
+        }
+
+        /* Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-family-primary);
+            background-color: var(--color-bg-primary);
+            color: var(--color-text-primary);
+            overflow: hidden;
+            height: 100vh;
+        }
+
+        /* IDE Layout */
+        .ide-container {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            background-color: var(--color-bg-primary);
+        }
+
+        /* Title Bar */
+        .title-bar {
+            height: 30px;
+            background-color: var(--color-bg-secondary);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 var(--spacing-sm);
+            border-bottom: 1px solid var(--color-border-primary);
+            -webkit-app-region: drag;
+        }
+
+        .title-bar-title {
+            font-size: var(--font-size-sm);
+            font-weight: 500;
+            color: var(--color-text-secondary);
+        }
+
+        .window-controls {
+            display: flex;
+            gap: var(--spacing-xs);
+            -webkit-app-region: no-drag;
+        }
+
+        .window-control {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: opacity var(--transition-fast);
+        }
+
+        .window-control:hover {
+            opacity: 0.8;
+        }
+
+        .window-control.close { background-color: #ff5f57; }
+        .window-control.minimize { background-color: #ffbd2e; }
+        .window-control.maximize { background-color: #28ca42; }
+
+        /* Menu Bar */
+        .menu-bar {
+            height: 35px;
+            background-color: var(--color-bg-secondary);
+            display: flex;
+            align-items: center;
+            padding: 0 var(--spacing-md);
+            border-bottom: 1px solid var(--color-border-primary);
+            gap: var(--spacing-lg);
+        }
+
+        .menu-item {
+            padding: var(--spacing-xs) var(--spacing-sm);
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: var(--font-size-sm);
+            transition: background-color var(--transition-fast);
+            position: relative;
+        }
+
+        .menu-item:hover {
+            background-color: var(--color-bg-tertiary);
+        }
+
+        .menu-item.active {
+            background-color: var(--color-accent-primary);
+            color: white;
+        }
+
+        /* Toolbar */
+        .toolbar {
+            height: 40px;
+            background-color: var(--color-bg-secondary);
+            display: flex;
+            align-items: center;
+            padding: 0 var(--spacing-md);
+            border-bottom: 1px solid var(--color-border-primary);
+            gap: var(--spacing-sm);
+        }
+
+        .toolbar-button {
+            padding: var(--spacing-xs) var(--spacing-sm);
+            background: none;
+            border: 1px solid transparent;
+            border-radius: 4px;
+            color: var(--color-text-primary);
+            cursor: pointer;
+            font-size: var(--font-size-sm);
+            transition: all var(--transition-fast);
+        }
+
+        .toolbar-button:hover {
+            background-color: var(--color-bg-tertiary);
+            border-color: var(--color-border-primary);
+        }
+
+        .toolbar-button.active {
+            background-color: var(--color-accent-primary);
+            border-color: var(--color-accent-primary);
+            color: white;
+        }
+
+        .toolbar-separator {
+            width: 1px;
+            height: 20px;
+            background-color: var(--color-border-primary);
+            margin: 0 var(--spacing-xs);
+        }
+
+        /* Main Content */
+        .main-content {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 300px;
+            background-color: var(--color-bg-secondary);
+            border-right: 1px solid var(--color-border-primary);
+            display: flex;
+            flex-direction: column;
+            resize: horizontal;
+            overflow: auto;
+        }
+
+        .sidebar-header {
+            height: 35px;
+            display: flex;
+            align-items: center;
+            padding: 0 var(--spacing-md);
+            border-bottom: 1px solid var(--color-border-primary);
+            background-color: var(--color-bg-tertiary);
+        }
+
+        .sidebar-tabs {
+            display: flex;
+            gap: var(--spacing-xs);
+        }
+
+        .sidebar-tab {
+            padding: var(--spacing-xs) var(--spacing-sm);
+            background: none;
+            border: none;
+            color: var(--color-text-secondary);
+            cursor: pointer;
+            font-size: var(--font-size-sm);
+            border-radius: 4px;
+            transition: all var(--transition-fast);
+        }
+
+        .sidebar-tab:hover {
+            background-color: var(--color-bg-elevated);
+            color: var(--color-text-primary);
+        }
+
+        .sidebar-tab.active {
+            background-color: var(--color-accent-primary);
+            color: white;
+        }
+
+        .sidebar-content {
+            flex: 1;
+            padding: var(--spacing-md);
+            overflow-y: auto;
+        }
+
+        /* Editor Area */
+        .editor-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background-color: var(--color-bg-primary);
+        }
+
+        .editor-tabs {
+            height: 35px;
+            background-color: var(--color-bg-secondary);
+            border-bottom: 1px solid var(--color-border-primary);
+            display: flex;
+            align-items: center;
+            overflow-x: auto;
+        }
+
+        .editor-tab {
+            height: 100%;
+            padding: 0 var(--spacing-md);
+            display: flex;
+            align-items: center;
+            background-color: var(--color-bg-tertiary);
+            border-right: 1px solid var(--color-border-primary);
+            cursor: pointer;
+            font-size: var(--font-size-sm);
+            transition: background-color var(--transition-fast);
+            white-space: nowrap;
+            position: relative;
+        }
+
+        .editor-tab:hover {
+            background-color: var(--color-bg-elevated);
+        }
+
+        .editor-tab.active {
+            background-color: var(--color-bg-primary);
+            border-bottom: 2px solid var(--color-accent-primary);
+        }
+
+        .editor-tab-close {
+            margin-left: var(--spacing-sm);
+            width: 16px;
+            height: 16px;
+            border-radius: 2px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            opacity: 0.6;
+            transition: all var(--transition-fast);
+        }
+
+        .editor-tab-close:hover {
+            background-color: var(--color-accent-error);
+            opacity: 1;
+            color: white;
+        }
+
+        .editor-content {
+            flex: 1;
+            background-color: var(--color-bg-primary);
+            padding: var(--spacing-md);
+            font-family: var(--font-family-mono);
+            font-size: var(--font-size-sm);
+            line-height: 1.5;
+            overflow: auto;
+        }
+
+        /* Bottom Panel */
+        .bottom-panel {
+            height: 200px;
+            background-color: var(--color-bg-secondary);
+            border-top: 1px solid var(--color-border-primary);
+            display: flex;
+            flex-direction: column;
+            resize: vertical;
+            overflow: hidden;
+        }
+
+        .bottom-panel-tabs {
+            height: 35px;
+            display: flex;
+            align-items: center;
+            padding: 0 var(--spacing-md);
+            background-color: var(--color-bg-tertiary);
+            border-bottom: 1px solid var(--color-border-primary);
+            gap: var(--spacing-sm);
+        }
+
+        .bottom-panel-tab {
+            padding: var(--spacing-xs) var(--spacing-sm);
+            background: none;
+            border: none;
+            color: var(--color-text-secondary);
+            cursor: pointer;
+            font-size: var(--font-size-sm);
+            border-radius: 4px;
+            transition: all var(--transition-fast);
+        }
+
+        .bottom-panel-tab:hover {
+            background-color: var(--color-bg-elevated);
+            color: var(--color-text-primary);
+        }
+
+        .bottom-panel-tab.active {
+            background-color: var(--color-accent-primary);
+            color: white;
+        }
+
+        .bottom-panel-content {
+            flex: 1;
+            padding: var(--spacing-md);
+            font-family: var(--font-family-mono);
+            font-size: var(--font-size-sm);
+            overflow-y: auto;
+        }
+
+        /* Status Bar */
+        .status-bar {
+            height: 25px;
+            background-color: var(--color-bg-secondary);
+            border-top: 1px solid var(--color-border-primary);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 var(--spacing-md);
+            font-size: var(--font-size-xs);
+        }
+
+        .status-left, .status-right {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-md);
+        }
+
+        .status-item {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-xs);
+            cursor: pointer;
+            padding: var(--spacing-xs);
+            border-radius: 3px;
+            transition: background-color var(--transition-fast);
+        }
+
+        .status-item:hover {
+            background-color: var(--color-bg-tertiary);
+        }
+
+        .status-indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+
+        .status-indicator.success { background-color: var(--color-accent-success); }
+        .status-indicator.warning { background-color: var(--color-accent-warning); }
+        .status-indicator.error { background-color: var(--color-accent-error); }
+        .status-indicator.info { background-color: var(--color-accent-info); }
+
+        /* AI Panel Specific Styles */
+        .ai-panel {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .ai-chat-messages {
+            flex: 1;
+            padding: var(--spacing-md);
+            overflow-y: auto;
+            background-color: var(--color-bg-primary);
+        }
+
+        .ai-message {
+            margin-bottom: var(--spacing-md);
+            padding: var(--spacing-sm);
+            border-radius: 8px;
+            max-width: 80%;
+        }
+
+        .ai-message.user {
+            background-color: var(--color-accent-primary);
+            color: white;
+            margin-left: auto;
+        }
+
+        .ai-message.assistant {
+            background-color: var(--color-bg-tertiary);
+            color: var(--color-text-primary);
+        }
+
+        .ai-input-area {
+            padding: var(--spacing-md);
+            border-top: 1px solid var(--color-border-primary);
+            background-color: var(--color-bg-secondary);
+        }
+
+        .ai-input {
+            width: 100%;
+            padding: var(--spacing-sm);
+            border: 1px solid var(--color-border-primary);
+            border-radius: 4px;
+            background-color: var(--color-bg-primary);
+            color: var(--color-text-primary);
+            font-family: var(--font-family-primary);
+            font-size: var(--font-size-sm);
+            resize: vertical;
+            min-height: 60px;
+        }
+
+        .ai-input:focus {
+            outline: none;
+            border-color: var(--color-accent-primary);
+        }
+
+        /* Welcome Screen */
+        .welcome-screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            text-align: center;
+            padding: var(--spacing-xl);
+        }
+
+        .welcome-title {
+            font-size: var(--font-size-xl);
+            font-weight: 600;
+            margin-bottom: var(--spacing-lg);
+            color: var(--color-text-primary);
+        }
+
+        .welcome-subtitle {
+            font-size: var(--font-size-base);
+            color: var(--color-text-secondary);
+            margin-bottom: var(--spacing-xl);
+        }
+
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: var(--spacing-md);
+            max-width: 600px;
+            width: 100%;
+        }
+
+        .quick-action {
+            padding: var(--spacing-lg);
+            background-color: var(--color-bg-secondary);
+            border: 1px solid var(--color-border-primary);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            text-align: left;
+        }
+
+        .quick-action:hover {
+            background-color: var(--color-bg-tertiary);
+            border-color: var(--color-accent-primary);
+            transform: translateY(-2px);
+        }
+
+        .quick-action-title {
+            font-weight: 600;
+            margin-bottom: var(--spacing-xs);
+            color: var(--color-text-primary);
+        }
+
+        .quick-action-desc {
+            font-size: var(--font-size-sm);
+            color: var(--color-text-secondary);
+        }
+
+        /* Theme Toggle */
+        .theme-toggle {
+            position: fixed;
+            top: 50px;
+            right: 20px;
+            padding: var(--spacing-sm);
+            background-color: var(--color-bg-elevated);
+            border: 1px solid var(--color-border-primary);
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: var(--font-size-sm);
+            color: var(--color-text-primary);
+            transition: all var(--transition-fast);
+            z-index: 1000;
+        }
+
+        .theme-toggle:hover {
+            background-color: var(--color-bg-tertiary);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 250px;
+            }
+            
+            .main-content {
+                flex-direction: column;
+            }
+            
+            .bottom-panel {
+                height: 150px;
+            }
+        }
+
+        /* Utility Classes */
+        .hidden { display: none !important; }
+        .flex { display: flex; }
+        .flex-col { flex-direction: column; }
+        .flex-1 { flex: 1; }
+        .items-center { align-items: center; }
+        .justify-between { justify-content: space-between; }
+        .gap-sm { gap: var(--spacing-sm); }
+        .gap-md { gap: var(--spacing-md); }
+        .p-sm { padding: var(--spacing-sm); }
+        .p-md { padding: var(--spacing-md); }
+        .text-sm { font-size: var(--font-size-sm); }
+        .text-base { font-size: var(--font-size-base); }
+        .font-mono { font-family: var(--font-family-mono); }
+    </style>
+</head>
+<body>
+    <div class="ide-container">
+        <!-- Title Bar -->
+        <div class="title-bar">
+            <div class="title-bar-title">Modern IDE - AI-Powered Development Environment</div>
+            <div class="window-controls">
+                <div class="window-control minimize"></div>
+                <div class="window-control maximize"></div>
+                <div class="window-control close"></div>
+            </div>
+        </div>
+
+        <!-- Menu Bar -->
+        <div class="menu-bar">
+            <div class="menu-item active" onclick="showMenu('file')">File</div>
+            <div class="menu-item" onclick="showMenu('edit')">Edit</div>
+            <div class="menu-item" onclick="showMenu('view')">View</div>
+            <div class="menu-item" onclick="showMenu('search')">Search</div>
+            <div class="menu-item" onclick="showMenu('ai')">AI</div>
+            <div class="menu-item" onclick="showMenu('terminal')">Terminal</div>
+            <div class="menu-item" onclick="showMenu('help')">Help</div>
+        </div>
+
+        <!-- Context Toolbar -->
+        <div class="toolbar">
+            <button class="toolbar-button active" onclick="setContext('editor')">📝 Editor</button>
+            <button class="toolbar-button" onclick="setContext('debug')">🐛 Debug</button>
+            <button class="toolbar-button" onclick="setContext('git')">📦 Git</button>
+            <button class="toolbar-button" onclick="setContext('ai')">🤖 AI</button>
+            <div class="toolbar-separator"></div>
+            <button class="toolbar-button" onclick="runAction('save')">💾 Save</button>
+            <button class="toolbar-button" onclick="runAction('build')">🔨 Build</button>
+            <button class="toolbar-button" onclick="runAction('run')">▶️ Run</button>
+            <div class="toolbar-separator"></div>
+            <button class="toolbar-button" onclick="runAction('ai-suggest')">✨ AI Suggest</button>
+            <button class="toolbar-button" onclick="runAction('ai-refactor')">🔄 Refactor</button>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Sidebar -->
+            <div class="sidebar">
+                <div class="sidebar-header">
+                    <div class="sidebar-tabs">
+                        <button class="sidebar-tab active" onclick="showSidebarPanel('explorer')">📁 Explorer</button>
+                        <button class="sidebar-tab" onclick="showSidebarPanel('search')">🔍 Search</button>
+                        <button class="sidebar-tab" onclick="showSidebarPanel('ai')">🤖 AI</button>
+                        <button class="sidebar-tab" onclick="showSidebarPanel('git')">📦 Git</button>
+                    </div>
+                </div>
+                <div class="sidebar-content">
+                    <div id="explorer-panel">
+                        <h3>Project Explorer</h3>
+                        <div style="margin-top: 1rem;">
+                            <div style="margin-bottom: 0.5rem;">📁 src/</div>
+                            <div style="margin-left: 1rem; margin-bottom: 0.5rem;">📁 components/</div>
+                            <div style="margin-left: 2rem; margin-bottom: 0.5rem;">📄 App.tsx</div>
+                            <div style="margin-left: 2rem; margin-bottom: 0.5rem;">📄 Layout.tsx</div>
+                            <div style="margin-left: 1rem; margin-bottom: 0.5rem;">📁 styles/</div>
+                            <div style="margin-left: 2rem; margin-bottom: 0.5rem;">📄 design-system.css</div>
+                            <div style="margin-bottom: 0.5rem;">📄 package.json</div>
+                            <div style="margin-bottom: 0.5rem;">📄 README.md</div>
+                        </div>
+                    </div>
+                    <div id="search-panel" class="hidden">
+                        <h3>Search & Replace</h3>
+                        <div style="margin-top: 1rem;">
+                            <input type="text" placeholder="Search..." style="width: 100%; margin-bottom: 0.5rem; padding: 0.5rem; background: var(--color-bg-primary); border: 1px solid var(--color-border-primary); border-radius: 4px; color: var(--color-text-primary);">
+                            <input type="text" placeholder="Replace..." style="width: 100%; margin-bottom: 0.5rem; padding: 0.5rem; background: var(--color-bg-primary); border: 1px solid var(--color-border-primary); border-radius: 4px; color: var(--color-text-primary);">
+                            <div style="display: flex; gap: 0.5rem;">
+                                <button class="toolbar-button">🔍 Find</button>
+                                <button class="toolbar-button">🔄 Replace</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="ai-panel" class="hidden">
+                        <div class="ai-panel">
+                            <div class="ai-chat-messages">
+                                <div class="ai-message assistant">
+                                    <strong>AI Assistant:</strong> Hello! I'm here to help you with your development tasks. You can ask me to:
+                                    <ul style="margin-top: 0.5rem; margin-left: 1rem;">
+                                        <li>Generate code snippets</li>
+                                        <li>Explain complex concepts</li>
+                                        <li>Debug issues</li>
+                                        <li>Suggest optimizations</li>
+                                        <li>Review your code</li>
+                                    </ul>
+                                </div>
+                                <div class="ai-message user">
+                                    <strong>You:</strong> Can you help me create a React component?
+                                </div>
+                                <div class="ai-message assistant">
+                                    <strong>AI Assistant:</strong> Of course! I'd be happy to help you create a React component. Could you tell me more about what kind of component you need? For example:
+                                    <ul style="margin-top: 0.5rem; margin-left: 1rem;">
+                                        <li>What functionality should it have?</li>
+                                        <li>Any specific props or state requirements?</li>
+                                        <li>Styling preferences?</li>
+                                    </ul>
+                                </div>
+                            </div>
+                            <div class="ai-input-area">
+                                <textarea class="ai-input" placeholder="Ask AI anything about your code..."></textarea>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="git-panel" class="hidden">
+                        <h3>Source Control</h3>
+                        <div style="margin-top: 1rem;">
+                            <div style="margin-bottom: 1rem;">
+                                <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">
+                                    <div class="status-indicator success"></div>
+                                    <span>main branch</span>
+                                </div>
+                                <div style="font-size: 0.875rem; color: var(--color-text-secondary);">Last commit: 2 hours ago</div>
+                            </div>
+                            <div style="margin-bottom: 1rem;">
+                                <h4 style="margin-bottom: 0.5rem;">Changes (3)</h4>
+                                <div style="font-size: 0.875rem; margin-bottom: 0.25rem;">M src/App.tsx</div>
+                                <div style="font-size: 0.875rem; margin-bottom: 0.25rem;">A src/components/NewComponent.tsx</div>
+                                <div style="font-size: 0.875rem; margin-bottom: 0.25rem;">D old-file.js</div>
+                            </div>
+                            <div style="display: flex; gap: 0.5rem;">
+                                <button class="toolbar-button">📤 Commit</button>
+                                <button class="toolbar-button">🔄 Sync</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Editor Area -->
+            <div class="editor-area">
+                <div class="editor-tabs">
+                    <div class="editor-tab active" onclick="showEditorTab('app')">
+                        App.tsx
+                        <div class="editor-tab-close" onclick="closeEditorTab('app', event)">×</div>
+                    </div>
+                    <div class="editor-tab" onclick="showEditorTab('layout')">
+                        Layout.tsx
+                        <div class="editor-tab-close" onclick="closeEditorTab('layout', event)">×</div>
+                    </div>
+                    <div class="editor-tab" onclick="showEditorTab('styles')">
+                        design-system.css
+                        <div class="editor-tab-close" onclick="closeEditorTab('styles', event)">×</div>
+                    </div>
+                </div>
+                <div class="editor-content">
+                    <div id="app-editor">
+<pre style="margin: 0; line-height: 1.6;">
+<span style="color: #569cd6;">import</span> <span style="color: #4ec9b0;">React</span> <span style="color: #569cd6;">from</span> <span style="color: #ce9178;">'react'</span>;
+<span style="color: #569cd6;">import</span> { <span style="color: #4ec9b0;">ModernIDE</span> } <span style="color: #569cd6;">from</span> <span style="color: #ce9178;">'./components/IDE/ModernIDE'</span>;
+<span style="color: #569cd6;">import</span> <span style="color: #ce9178;">'./styles/design-system.css'</span>;
+
+<span style="color: #569cd6;">const</span> <span style="color: #4fc1ff;">App</span>: <span style="color: #4ec9b0;">React.FC</span> = () => {
+  <span style="color: #569cd6;">const</span> <span style="color: #4fc1ff;">handleAction</span> = (<span style="color: #9cdcfe;">actionId</span>: <span style="color: #4ec9b0;">string</span>) => {
+    <span style="color: #4ec9b0;">console</span>.<span style="color: #dcdcaa;">log</span>(<span style="color: #ce9178;">'App received action:'</span>, <span style="color: #9cdcfe;">actionId</span>);
+    
+    <span style="color: #6a9955;">// Handle global actions here</span>
+    <span style="color: #c586c0;">switch</span> (<span style="color: #9cdcfe;">actionId</span>) {
+      <span style="color: #c586c0;">case</span> <span style="color: #ce9178;">'about'</span>:
+        <span style="color: #4ec9b0;">console</span>.<span style="color: #dcdcaa;">log</span>(<span style="color: #ce9178;">'Show about dialog'</span>);
+        <span style="color: #c586c0;">break</span>;
+      <span style="color: #c586c0;">case</span> <span style="color: #ce9178;">'documentation'</span>:
+        <span style="color: #4ec9b0;">console</span>.<span style="color: #dcdcaa;">log</span>(<span style="color: #ce9178;">'Open documentation'</span>);
+        <span style="color: #c586c0;">break</span>;
+      <span style="color: #c586c0;">default</span>:
+        <span style="color: #4ec9b0;">console</span>.<span style="color: #dcdcaa;">log</span>(<span style="color: #ce9178;">'Unhandled action:'</span>, <span style="color: #9cdcfe;">actionId</span>);
+    }
+  };
+
+  <span style="color: #c586c0;">return</span> (
+    &lt;<span style="color: #4fc1ff;">div</span> <span style="color: #92c5f8;">className</span>=<span style="color: #ce9178;">"App"</span>&gt;
+      &lt;<span style="color: #4fc1ff;">ModernIDE</span> <span style="color: #92c5f8;">onAction</span>={<span style="color: #9cdcfe;">handleAction</span>} /&gt;
+    &lt;/<span style="color: #4fc1ff;">div</span>&gt;
+  );
+};
+
+<span style="color: #569cd6;">export</span> <span style="color: #569cd6;">default</span> <span style="color: #4ec9b0;">App</span>;
+</pre>
+                    </div>
+                    <div id="layout-editor" class="hidden">
+                        <div class="welcome-screen">
+                            <div class="welcome-title">Welcome to Modern IDE</div>
+                            <div class="welcome-subtitle">AI-Powered Development Environment</div>
+                            <div class="quick-actions">
+                                <div class="quick-action" onclick="runAction('new-file')">
+                                    <div class="quick-action-title">📄 New File</div>
+                                    <div class="quick-action-desc">Create a new file in your project</div>
+                                </div>
+                                <div class="quick-action" onclick="runAction('open-folder')">
+                                    <div class="quick-action-title">📁 Open Folder</div>
+                                    <div class="quick-action-desc">Open an existing project folder</div>
+                                </div>
+                                <div class="quick-action" onclick="runAction('ai-generate')">
+                                    <div class="quick-action-title">🤖 AI Generate</div>
+                                    <div class="quick-action-desc">Generate code with AI assistance</div>
+                                </div>
+                                <div class="quick-action" onclick="runAction('clone-repo')">
+                                    <div class="quick-action-title">📦 Clone Repository</div>
+                                    <div class="quick-action-desc">Clone a Git repository</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="styles-editor" class="hidden">
+<pre style="margin: 0; line-height: 1.6;">
+<span style="color: #6a9955;">/* Design System Variables */</span>
+<span style="color: #d7ba7d;">:root</span> {
+  <span style="color: #6a9955;">/* Dark Theme Colors */</span>
+  <span style="color: #9cdcfe;">--color-bg-primary</span>: <span style="color: #ce9178;">#1a1a1a</span>;
+  <span style="color: #9cdcfe;">--color-bg-secondary</span>: <span style="color: #ce9178;">#2d2d2d</span>;
+  <span style="color: #9cdcfe;">--color-bg-tertiary</span>: <span style="color: #ce9178;">#3d3d3d</span>;
+  
+  <span style="color: #9cdcfe;">--color-text-primary</span>: <span style="color: #ce9178;">#ffffff</span>;
+  <span style="color: #9cdcfe;">--color-text-secondary</span>: <span style="color: #ce9178;">#b3b3b3</span>;
+  
+  <span style="color: #9cdcfe;">--color-accent-primary</span>: <span style="color: #ce9178;">#007acc</span>;
+  <span style="color: #9cdcfe;">--color-accent-success</span>: <span style="color: #ce9178;">#4caf50</span>;
+  
+  <span style="color: #6a9955;">/* Typography */</span>
+  <span style="color: #9cdcfe;">--font-family-primary</span>: <span style="color: #ce9178;">'Segoe UI', sans-serif</span>;
+  <span style="color: #9cdcfe;">--font-family-mono</span>: <span style="color: #ce9178;">'Consolas', monospace</span>;
+}
+
+<span style="color: #6a9955;">/* Light Theme Override */</span>
+<span style="color: #d7ba7d;">[data-theme="light"]</span> {
+  <span style="color: #9cdcfe;">--color-bg-primary</span>: <span style="color: #ce9178;">#ffffff</span>;
+  <span style="color: #9cdcfe;">--color-text-primary</span>: <span style="color: #ce9178;">#1a1a1a</span>;
+}
+</pre>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Panel -->
+        <div class="bottom-panel">
+            <div class="bottom-panel-tabs">
+                <button class="bottom-panel-tab active" onclick="showBottomPanel('terminal')">💻 Terminal</button>
+                <button class="bottom-panel-tab" onclick="showBottomPanel('problems')">⚠️ Problems</button>
+                <button class="bottom-panel-tab" onclick="showBottomPanel('output')">📄 Output</button>
+                <button class="bottom-panel-tab" onclick="showBottomPanel('debug')">🐛 Debug Console</button>
+                <button class="bottom-panel-tab" onclick="showBottomPanel('ai-terminal')">🤖 AI Terminal</button>
+            </div>
+            <div class="bottom-panel-content">
+                <div id="terminal-panel">
+                    <div style="color: var(--color-accent-success);">PS D:\new-ide-pm></div>
+                    <div style="margin-top: 0.5rem;">npm start</div>
+                    <div style="margin-top: 0.5rem; color: var(--color-text-secondary);">Starting development server...</div>
+                    <div style="margin-top: 0.5rem; color: var(--color-accent-info);">✓ Compiled successfully!</div>
+                    <div style="margin-top: 0.5rem; color: var(--color-text-secondary);">Local: http://localhost:3000</div>
+                    <div style="margin-top: 0.5rem; color: var(--color-accent-success);">PS D:\new-ide-pm> _</div>
+                </div>
+                <div id="problems-panel" class="hidden">
+                    <div style="color: var(--color-accent-warning);">⚠️ 2 warnings, 0 errors</div>
+                    <div style="margin-top: 1rem;">
+                        <div style="margin-bottom: 0.5rem;">
+                            <span style="color: var(--color-accent-warning);">Warning:</span> Unused variable 'theme' in App.tsx:15
+                        </div>
+                        <div style="margin-bottom: 0.5rem;">
+                            <span style="color: var(--color-accent-warning);">Warning:</span> Missing dependency in useEffect hook in Layout.tsx:42
+                        </div>
+                    </div>
+                </div>
+                <div id="output-panel" class="hidden">
+                    <div>[2024-01-15 10:30:15] Build started...</div>
+                    <div>[2024-01-15 10:30:16] Compiling TypeScript files...</div>
+                    <div>[2024-01-15 10:30:18] ✓ TypeScript compilation successful</div>
+                    <div>[2024-01-15 10:30:19] Bundling assets...</div>
+                    <div>[2024-01-15 10:30:21] ✓ Build completed successfully</div>
+                </div>
+                <div id="debug-panel" class="hidden">
+                    <div style="color: var(--color-accent-info);">[Debug] Application started</div>
+                    <div style="color: var(--color-text-secondary);">[Debug] Loading configuration...</div>
+                    <div style="color: var(--color-accent-success);">[Debug] Configuration loaded successfully</div>
+                    <div style="color: var(--color-text-secondary);">[Debug] Initializing components...</div>
+                </div>
+                <div id="ai-terminal-panel" class="hidden">
+                    <div style="color: var(--color-accent-primary);">🤖 AI Terminal - Intelligent Command Assistant</div>
+                    <div style="margin-top: 1rem;">
+                        <div style="color: var(--color-text-secondary);">AI: I can help you with terminal commands. Try asking me:</div>
+                        <div style="margin-left: 1rem; margin-top: 0.5rem;">
+                            <div>• "How do I install dependencies?"</div>
+                            <div>• "Show me Git status commands"</div>
+                            <div>• "Help me debug this error"</div>
+                        </div>
+                    </div>
+                    <div style="margin-top: 1rem;">
+                        <div style="color: var(--color-accent-success);">You:</div>
+                        <div style="margin-left: 1rem;">npm install</div>
+                        <div style="color: var(--color-accent-primary); margin-top: 0.5rem;">AI:</div>
+                        <div style="margin-left: 1rem;">✓ Running npm install to install project dependencies...</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Status Bar -->
+        <div class="status-bar">
+            <div class="status-left">
+                <div class="status-item">
+                    <div class="status-indicator success"></div>
+                    <span>TypeScript</span>
+                </div>
+                <div class="status-item">
+                    <div class="status-indicator info"></div>
+                    <span>Git: main</span>
+                </div>
+                <div class="status-item">
+                    <div class="status-indicator success"></div>
+                    <span>AI: Ready</span>
+                </div>
+            </div>
+            <div class="status-right">
+                <div class="status-item">Ln 25, Col 12</div>
+                <div class="status-item">UTF-8</div>
+                <div class="status-item">LF</div>
+                <div class="status-item">TypeScript React</div>
+                <div class="status-item">🔥 Hot Reload</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Theme Toggle Button -->
+    <button class="theme-toggle" onclick="toggleTheme()">🌙 Toggle Theme</button>
+
+    <script>
+        // Theme Management
+        let currentTheme = 'dark';
+        
+        function toggleTheme() {
+            currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', currentTheme);
+            
+            const button = document.querySelector('.theme-toggle');
+            button.textContent = currentTheme === 'dark' ? '🌙 Toggle Theme' : '☀️ Toggle Theme';
+        }
+
+        // Menu System
+        function showMenu(menuId) {
+            // Remove active class from all menu items
+            document.querySelectorAll('.menu-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            // Add active class to clicked menu item
+            event.target.classList.add('active');
+            
+            console.log('Menu clicked:', menuId);
+        }
+
+        // Context Toolbar
+        function setContext(context) {
+            // Remove active class from all toolbar buttons
+            document.querySelectorAll('.toolbar-button').forEach(button => {
+                button.classList.remove('active');
+            });
+            
+            // Add active class to clicked button
+            event.target.classList.add('active');
+            
+            console.log('Context changed to:', context);
+        }
+
+        function runAction(actionId) {
+            console.log('Action executed:', actionId);
+            
+            // Simulate action feedback
+            const button = event.target;
+            const originalText = button.textContent;
+            button.textContent = '✓ ' + originalText.split(' ').slice(1).join(' ');
+            button.style.backgroundColor = 'var(--color-accent-success)';
+            
+            setTimeout(() => {
+                button.textContent = originalText;
+                button.style.backgroundColor = '';
+            }, 1000);
+        }
+
+        // Sidebar Panel Management
+        function showSidebarPanel(panelId) {
+            // Remove active class from all sidebar tabs
+            document.querySelectorAll('.sidebar-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Add active class to clicked tab
+            event.target.classList.add('active');
+            
+            // Hide all panels
+            document.querySelectorAll('.sidebar-content > div').forEach(panel => {
+                panel.classList.add('hidden');
+            });
+            
+            // Show selected panel
+            document.getElementById(panelId + '-panel').classList.remove('hidden');
+        }
+
+        // Editor Tab Management
+        function showEditorTab(tabId) {
+            // Remove active class from all editor tabs
+            document.querySelectorAll('.editor-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Add active class to clicked tab
+            event.target.classList.add('active');
+            
+            // Hide all editor content
+            document.querySelectorAll('.editor-content > div').forEach(content => {
+                content.classList.add('hidden');
+            });
+            
+            // Show selected editor content
+            document.getElementById(tabId + '-editor').classList.remove('hidden');
+        }
+
+        function closeEditorTab(tabId, event) {
+            event.stopPropagation();
+            console.log('Closing tab:', tabId);
+            
+            // In a real implementation, this would close the tab
+            // For demo purposes, we'll just log it
+        }
+
+        // Bottom Panel Management
+        function showBottomPanel(panelId) {
+            // Remove active class from all bottom panel tabs
+            document.querySelectorAll('.bottom-panel-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Add active class to clicked tab
+            event.target.classList.add('active');
+            
+            // Hide all panels
+            document.querySelectorAll('.bottom-panel-content > div').forEach(panel => {
+                panel.classList.add('hidden');
+            });
+            
+            // Show selected panel
+            document.getElementById(panelId + '-panel').classList.remove('hidden');
+        }
+
+        // Keyboard Shortcuts
+        document.addEventListener('keydown', function(event) {
+            // Ctrl+S - Save
+            if (event.ctrlKey && event.key === 's') {
+                event.preventDefault();
+                runAction('save');
+            }
+            
+            // Ctrl+Shift+P - Command Palette
+            if (event.ctrlKey && event.shiftKey && event.key === 'P') {
+                event.preventDefault();
+                console.log('Command palette opened');
+            }
+            
+            // Ctrl+` - Toggle Terminal
+            if (event.ctrlKey && event.key === '`') {
+                event.preventDefault();
+                showBottomPanel('terminal');
+            }
+            
+            // Ctrl+Shift+E - Toggle Explorer
+            if (event.ctrlKey && event.shiftKey && event.key === 'E') {
+                event.preventDefault();
+                showSidebarPanel('explorer');
+            }
+        });
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Modern IDE Demo loaded successfully!');
+            
+            // Set initial theme
+            document.documentElement.setAttribute('data-theme', currentTheme);
+            
+            // Simulate some dynamic status updates
+            setTimeout(() => {
+                console.log('AI system initialized');
+            }, 1000);
+        });
+    </script>
+</body>
+</html>

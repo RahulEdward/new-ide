@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>New IDE - Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+            background: #1e1e1e;
+            color: #cccccc;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .ide-container {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+
+        /* Title Bar */
+        .title-bar {
+            display: flex;
+            align-items: center;
+            height: 32px;
+            background: #2d2d30;
+            border-bottom: 1px solid #3e3e42;
+            -webkit-app-region: drag;
+        }
+
+        .app-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            margin-left: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            color: #007acc;
+        }
+
+        .app-title {
+            margin-left: 8px;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .window-controls {
+            display: flex;
+            margin-left: auto;
+            height: 100%;
+        }
+
+        .window-control {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 46px;
+            height: 100%;
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: #cccccc;
+            transition: background-color 0.2s;
+        }
+
+        .window-control:hover {
+            background: #404040;
+        }
+
+        .window-control.close:hover {
+            background: #e81123;
+            color: white;
+        }
+
+        /* Menu Bar */
+        .menu-bar {
+            display: flex;
+            align-items: center;
+            height: 30px;
+            background: #2d2d30;
+            border-bottom: 1px solid #3e3e42;
+            font-size: 13px;
+        }
+
+        .menu-item {
+            padding: 0 12px;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .menu-item:hover {
+            background: #404040;
+        }
+
+        /* Main Content */
+        .main-content {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            display: flex;
+            width: 300px;
+            background: #252526;
+            border-right: 1px solid #3e3e42;
+        }
+
+        .sidebar-tabs {
+            display: flex;
+            flex-direction: column;
+            width: 48px;
+            background: #2d2d30;
+            border-right: 1px solid #3e3e42;
+        }
+
+        .sidebar-tab {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 48px;
+            height: 48px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: #858585;
+            transition: all 0.2s;
+            border-left: 2px solid transparent;
+        }
+
+        .sidebar-tab.active {
+            color: #007acc;
+            background: rgba(0, 122, 204, 0.2);
+            border-left-color: #007acc;
+        }
+
+        .sidebar-tab:hover {
+            background: #404040;
+            color: #cccccc;
+        }
+
+        .sidebar-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 16px;
+            border-bottom: 1px solid #3e3e42;
+            font-size: 13px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .sidebar-body {
+            flex: 1;
+            overflow: auto;
+            padding: 16px;
+        }
+
+        /* Editor Area */
+        .editor-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: #1e1e1e;
+        }
+
+        .editor-tabs {
+            display: flex;
+            align-items: center;
+            height: 36px;
+            background: #2d2d30;
+            border-bottom: 1px solid #3e3e42;
+            overflow-x: auto;
+        }
+
+        .editor-tab {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 0 16px;
+            height: 100%;
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: #858585;
+            font-size: 13px;
+            border-bottom: 2px solid transparent;
+            white-space: nowrap;
+        }
+
+        .editor-tab.active {
+            color: #cccccc;
+            background: #1e1e1e;
+            border-bottom-color: #007acc;
+        }
+
+        .editor-tab:hover {
+            color: #cccccc;
+        }
+
+        .editor-content {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #1e1e1e;
+            color: #858585;
+            font-size: 16px;
+        }
+
+        /* Bottom Panel */
+        .bottom-panel {
+            height: 200px;
+            background: #252526;
+            border-top: 1px solid #3e3e42;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .panel-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 32px;
+            background: #2d2d30;
+            border-bottom: 1px solid #3e3e42;
+        }
+
+        .panel-tabs {
+            display: flex;
+            align-items: center;
+        }
+
+        .panel-tab {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 0 12px;
+            height: 32px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: #858585;
+            font-size: 13px;
+            border-bottom: 2px solid transparent;
+        }
+
+        .panel-tab.active {
+            color: #cccccc;
+            background: #252526;
+            border-bottom-color: #007acc;
+        }
+
+        .panel-tab:hover {
+            background: #404040;
+            color: #cccccc;
+        }
+
+        .panel-content {
+            flex: 1;
+            padding: 16px;
+            font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+            font-size: 14px;
+            background: #1e1e1e;
+        }
+
+        /* Status Bar */
+        .status-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 24px;
+            background: #007acc;
+            color: white;
+            font-size: 12px;
+            padding: 0 8px;
+        }
+
+        .status-section {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .status-item {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            padding: 2px 6px;
+            border-radius: 3px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .status-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        /* AI Panel Styles */
+        .ai-panel {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .ai-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 16px;
+            border-bottom: 1px solid #3e3e42;
+            background: #2d2d30;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .ai-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: #858585;
+            padding: 20px;
+        }
+
+        .ai-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+
+        .ai-title {
+            font-size: 16px;
+            font-weight: 500;
+            margin-bottom: 8px;
+            color: #cccccc;
+        }
+
+        .ai-description {
+            font-size: 14px;
+            line-height: 1.5;
+            max-width: 300px;
+            margin-bottom: 24px;
+        }
+
+        .suggested-prompts {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            width: 100%;
+            max-width: 300px;
+        }
+
+        .suggested-prompt {
+            padding: 8px 12px;
+            border: 1px solid #3e3e42;
+            border-radius: 6px;
+            background: #2d2d30;
+            color: #cccccc;
+            font-size: 13px;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.2s;
+        }
+
+        .suggested-prompt:hover {
+            background: #404040;
+            border-color: #007acc;
+        }
+
+        /* File Tree Styles */
+        .file-tree {
+            font-size: 13px;
+        }
+
+        .file-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 8px;
+            cursor: pointer;
+            border-radius: 3px;
+            transition: background-color 0.2s;
+        }
+
+        .file-item:hover {
+            background: #404040;
+        }
+
+        .file-icon {
+            width: 16px;
+            height: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Terminal Styles */
+        .terminal-container {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+        }
+
+        .terminal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 36px;
+            background: #252526;
+            border-bottom: 1px solid #3e3e42;
+            padding: 0 8px;
+        }
+
+        .terminal-tabs {
+            display: flex;
+            align-items: center;
+            gap: 2px;
+        }
+
+        .terminal-tab {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            background: none;
+            border: none;
+            border-radius: 4px 4px 0 0;
+            cursor: pointer;
+            color: #858585;
+            font-size: 12px;
+        }
+
+        .terminal-tab.active {
+            background: #1e1e1e;
+            color: #cccccc;
+        }
+
+        .terminal-output {
+            flex: 1;
+            padding: 12px;
+            background: #1e1e1e;
+            color: #cccccc;
+            font-size: 14px;
+            line-height: 1.4;
+            overflow-y: auto;
+        }
+
+        .terminal-input {
+            display: flex;
+            align-items: center;
+            padding: 8px 12px;
+            background: #1e1e1e;
+            border-top: 1px solid #3e3e42;
+        }
+
+        .terminal-prompt {
+            color: #007acc;
+            margin-right: 8px;
+            font-weight: 500;
+        }
+
+        .terminal-input input {
+            flex: 1;
+            background: none;
+            border: none;
+            outline: none;
+            color: #cccccc;
+            font-family: inherit;
+            font-size: 14px;
+        }
+
+        /* Icons */
+        .icon {
+            width: 16px;
+            height: 16px;
+            display: inline-block;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="ide-container">
+        <!-- Title Bar -->
+        <div class="title-bar">
+            <div class="app-icon">⚡</div>
+            <div class="app-title">New IDE</div>
+            <div class="window-controls">
+                <button class="window-control">−</button>
+                <button class="window-control">□</button>
+                <button class="window-control close">×</button>
+            </div>
+        </div>
+
+        <!-- Menu Bar -->
+        <div class="menu-bar">
+            <div class="menu-item">File</div>
+            <div class="menu-item">Edit</div>
+            <div class="menu-item">View</div>
+            <div class="menu-item">Terminal</div>
+            <div class="menu-item">Help</div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Sidebar -->
+            <div class="sidebar">
+                <div class="sidebar-tabs">
+                    <button class="sidebar-tab active" onclick="showPanel('explorer')" title="Explorer">📁</button>
+                    <button class="sidebar-tab" onclick="showPanel('search')" title="Search">🔍</button>
+                    <button class="sidebar-tab" onclick="showPanel('git')" title="Source Control">🌿</button>
+                    <button class="sidebar-tab" onclick="showPanel('debug')" title="Run and Debug">▶️</button>
+                    <button class="sidebar-tab" onclick="showPanel('database')" title="Database">🗄️</button>
+                    <button class="sidebar-tab" onclick="showPanel('terminal')" title="Terminal">💻</button>
+                    <button class="sidebar-tab" onclick="showPanel('ai')" title="AI Assistant">💬</button>
+                </div>
+                
+                <div class="sidebar-content">
+                    <!-- Explorer Panel -->
+                    <div id="explorer-panel" class="panel-content">
+                        <div class="sidebar-header">
+                            <span>Explorer</span>
+                            <div>📁 ⚙️</div>
+                        </div>
+                        <div class="sidebar-body">
+                            <div class="file-tree">
+                                <div class="file-item">
+                                    <div class="file-icon">📁</div>
+                                    <span>src</span>
+                                </div>
+                                <div class="file-item" style="margin-left: 20px;">
+                                    <div class="file-icon">📁</div>
+                                    <span>main</span>
+                                </div>
+                                <div class="file-item" style="margin-left: 40px;">
+                                    <div class="file-icon">📄</div>
+                                    <span>main.ts</span>
+                                </div>
+                                <div class="file-item" style="margin-left: 40px;">
+                                    <div class="file-icon">📄</div>
+                                    <span>preload.ts</span>
+                                </div>
+                                <div class="file-item" style="margin-left: 20px;">
+                                    <div class="file-icon">📁</div>
+                                    <span>renderer</span>
+                                </div>
+                                <div class="file-item" style="margin-left: 40px;">
+                                    <div class="file-icon">📄</div>
+                                    <span>App.tsx</span>
+                                </div>
+                                <div class="file-item" style="margin-left: 40px;">
+                                    <div class="file-icon">📄</div>
+                                    <span>index.tsx</span>
+                                </div>
+                                <div class="file-item">
+                                    <div class="file-icon">📄</div>
+                                    <span>package.json</span>
+                                </div>
+                                <div class="file-item">
+                                    <div class="file-icon">📄</div>
+                                    <span>tsconfig.json</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- AI Panel -->
+                    <div id="ai-panel" class="panel-content hidden">
+                        <div class="sidebar-header">
+                            <span>AI Assistant</span>
+                            <div>🗑️ ⚙️</div>
+                        </div>
+                        <div class="sidebar-body">
+                            <div class="ai-panel">
+                                <div class="ai-content">
+                                    <div class="ai-icon">💬</div>
+                                    <div class="ai-title">AI Assistant</div>
+                                    <div class="ai-description">
+                                        Ask questions about your code, get explanations, find bugs, or request optimizations.
+                                        The AI can help with debugging, refactoring, and understanding complex code patterns.
+                                    </div>
+                                    <div class="suggested-prompts">
+                                        <button class="suggested-prompt">Explain this code</button>
+                                        <button class="suggested-prompt">Find bugs in my code</button>
+                                        <button class="suggested-prompt">Optimize this function</button>
+                                        <button class="suggested-prompt">Write unit tests</button>
+                                        <button class="suggested-prompt">Add documentation</button>
+                                        <button class="suggested-prompt">Refactor this code</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Other Panels -->
+                    <div id="search-panel" class="panel-content hidden">
+                        <div class="sidebar-header">
+                            <span>Search</span>
+                        </div>
+                        <div class="sidebar-body">
+                            <div style="text-align: center; color: #858585; padding: 40px 20px;">
+                                <div style="font-size: 48px; margin-bottom: 16px; opacity: 0.5;">🔍</div>
+                                <div>Search functionality</div>
+                                <div style="font-size: 12px; margin-top: 8px;">Coming soon...</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="git-panel" class="panel-content hidden">
+                        <div class="sidebar-header">
+                            <span>Source Control</span>
+                        </div>
+                        <div class="sidebar-body">
+                            <div style="text-align: center; color: #858585; padding: 40px 20px;">
+                                <div style="font-size: 48px; margin-bottom: 16px; opacity: 0.5;">🌿</div>
+                                <div>Git integration</div>
+                                <div style="font-size: 12px; margin-top: 8px;">Coming soon...</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="debug-panel" class="panel-content hidden">
+                        <div class="sidebar-header">
+                            <span>Run and Debug</span>
+                        </div>
+                        <div class="sidebar-body">
+                            <div style="text-align: center; color: #858585; padding: 40px 20px;">
+                                <div style="font-size: 48px; margin-bottom: 16px; opacity: 0.5;">▶️</div>
+                                <div>Debug configuration</div>
+                                <div style="font-size: 12px; margin-top: 8px;">Coming soon...</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="database-panel" class="panel-content hidden">
+                        <div class="sidebar-header">
+                            <span>Database</span>
+                        </div>
+                        <div class="sidebar-body">
+                            <div style="text-align: center; color: #858585; padding: 40px 20px;">
+                                <div style="font-size: 48px; margin-bottom: 16px; opacity: 0.5;">🗄️</div>
+                                <div>Database connections</div>
+                                <div style="font-size: 12px; margin-top: 8px;">Coming soon...</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="terminal-panel" class="panel-content hidden">
+                        <div class="sidebar-header">
+                            <span>Terminal</span>
+                        </div>
+                        <div class="sidebar-body">
+                            <div style="text-align: center; color: #858585; padding: 40px 20px;">
+                                <div style="font-size: 48px; margin-bottom: 16px; opacity: 0.5;">💻</div>
+                                <div>Terminal management</div>
+                                <div style="font-size: 12px; margin-top: 8px;">Coming soon...</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Editor Area -->
+            <div class="editor-area">
+                <div class="editor-tabs">
+                    <button class="editor-tab active">
+                        <span>📄</span>
+                        <span>Welcome</span>
+                    </button>
+                    <button class="editor-tab">
+                        <span>📄</span>
+                        <span>App.tsx</span>
+                        <span>×</span>
+                    </button>
+                </div>
+                <div class="editor-content">
+                    <div style="text-align: center;">
+                        <h2 style="margin-bottom: 16px; color: #cccccc;">Welcome to New IDE</h2>
+                        <p style="color: #858585; margin-bottom: 24px;">A modern, AI-powered development environment</p>
+                        <div style="display: flex; gap: 16px; justify-content: center;">
+                            <button style="padding: 8px 16px; background: #007acc; color: white; border: none; border-radius: 4px; cursor: pointer;">Open Folder</button>
+                            <button style="padding: 8px 16px; background: #2d2d30; color: #cccccc; border: 1px solid #3e3e42; border-radius: 4px; cursor: pointer;">New File</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Panel -->
+        <div class="bottom-panel">
+            <div class="panel-header">
+                <div class="panel-tabs">
+                    <button class="panel-tab active" onclick="showBottomPanel('terminal')">
+                        <span>💻</span>
+                        <span>Terminal</span>
+                    </button>
+                    <button class="panel-tab" onclick="showBottomPanel('problems')">
+                        <span>⚠️</span>
+                        <span>Problems</span>
+                    </button>
+                    <button class="panel-tab" onclick="showBottomPanel('output')">
+                        <span>📋</span>
+                        <span>Output</span>
+                    </button>
+                    <button class="panel-tab" onclick="showBottomPanel('debug')">
+                        <span>🐛</span>
+                        <span>Debug Console</span>
+                    </button>
+                </div>
+                <div style="display: flex; gap: 4px; margin-right: 8px;">
+                    <button style="background: none; border: none; color: #858585; cursor: pointer; padding: 4px;">⬜</button>
+                    <button style="background: none; border: none; color: #858585; cursor: pointer; padding: 4px;">×</button>
+                </div>
+            </div>
+            <div class="panel-content">
+                <div id="terminal-content">
+                    <div class="terminal-container">
+                        <div class="terminal-header">
+                            <div class="terminal-tabs">
+                                <button class="terminal-tab active">
+                                    <span>💻</span>
+                                    <span>PowerShell</span>
+                                </button>
+                            </div>
+                            <div style="display: flex; gap: 4px;">
+                                <button style="background: none; border: none; color: #858585; cursor: pointer; padding: 4px;" title="AI Assistant">⚡</button>
+                                <button style="background: none; border: none; color: #858585; cursor: pointer; padding: 4px;" title="New Terminal">+</button>
+                                <button style="background: none; border: none; color: #858585; cursor: pointer; padding: 4px;" title="Clear">🔄</button>
+                            </div>
+                        </div>
+                        <div class="terminal-output">
+Windows PowerShell
+Copyright (C) Microsoft Corporation. All rights reserved.
+
+PS C:\Users\User\Projects\new-ide-pm> npm install
+npm error code ENOSPC
+npm error syscall write
+npm error errno -4055
+npm error nospc ENOSPC: no space left on device, write
+
+PS C:\Users\User\Projects\new-ide-pm> 
+                        </div>
+                        <div class="terminal-input">
+                            <span class="terminal-prompt">PS C:\Users\User\Projects\new-ide-pm></span>
+                            <input type="text" placeholder="Type a command..." />
+                        </div>
+                    </div>
+                </div>
+                <div id="problems-content" class="hidden">
+                    <div style="padding: 16px;">
+                        <div style="display: flex; align-items: center; gap: 8px; padding: 8px; border-bottom: 1px solid #3e3e42;">
+                            <span style="color: #dc3545;">⚠️</span>
+                            <span>Sample error message</span>
+                            <span style="margin-left: auto; color: #858585; font-size: 12px;">file.ts:10:5</span>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 8px; padding: 8px; border-bottom: 1px solid #3e3e42;">
+                            <span style="color: #ffc107;">⚠️</span>
+                            <span>Sample warning message</span>
+                            <span style="margin-left: auto; color: #858585; font-size: 12px;">file.ts:15:10</span>
+                        </div>
+                    </div>
+                </div>
+                <div id="output-content" class="hidden">
+                    <div style="text-align: center; color: #858585; padding: 40px;">
+                        <div style="font-size: 48px; margin-bottom: 16px; opacity: 0.5;">📋</div>
+                        <div>Output panel</div>
+                        <div style="font-size: 12px; margin-top: 8px;">Build and task output will appear here</div>
+                    </div>
+                </div>
+                <div id="debug-content" class="hidden">
+                    <div style="text-align: center; color: #858585; padding: 40px;">
+                        <div style="font-size: 48px; margin-bottom: 16px; opacity: 0.5;">🐛</div>
+                        <div>Debug Console</div>
+                        <div style="font-size: 12px; margin-top: 8px;">Debug output and REPL will appear here</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Status Bar -->
+        <div class="status-bar">
+            <div class="status-section">
+                <div class="status-item">
+                    <span>🌿</span>
+                    <span>main</span>
+                </div>
+                <div class="status-item">
+                    <span style="background: #dc3545; padding: 2px 6px; border-radius: 3px; font-size: 11px;">⚠️ 0</span>
+                    <span style="background: #ffc107; color: #000; padding: 2px 6px; border-radius: 3px; font-size: 11px;">⚠️ 0</span>
+                </div>
+                <div class="status-item">new-ide-pm</div>
+            </div>
+            <div class="status-section">
+                <div class="status-item">TypeScript • UTF-8 • LF</div>
+                <div class="status-item">Ln 1, Col 1</div>
+                <div class="status-item">📶</div>
+                <div class="status-item">⚙️</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showPanel(panelName, targetElement) {
+            // Hide all panels
+            const panels = document.querySelectorAll('.panel-content');
+            panels.forEach(panel => panel.classList.add('hidden'));
+            
+            // Show selected panel
+            const selectedPanel = document.getElementById(panelName + '-panel');
+            if (selectedPanel) {
+                selectedPanel.classList.remove('hidden');
+            }
+            
+            // Update active tab
+            const tabs = document.querySelectorAll('.sidebar-tab');
+            tabs.forEach(tab => tab.classList.remove('active'));
+            if (targetElement) {
+                targetElement.classList.add('active');
+            }
+        }
+
+        function showBottomPanel(panelName) {
+            // Hide all bottom panel contents
+            const contents = ['terminal-content', 'problems-content', 'output-content', 'debug-content'];
+            contents.forEach(id => {
+                const element = document.getElementById(id);
+                if (element) element.classList.add('hidden');
+            });
+            
+            // Show selected content
+            const selectedContent = document.getElementById(panelName + '-content');
+            if (selectedContent) {
+                selectedContent.classList.remove('hidden');
+            }
+            
+            // Update active tab
+            const tabs = document.querySelectorAll('.panel-tab');
+            tabs.forEach(tab => tab.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set default panels
+            showPanel('explorer');
+            showBottomPanel('terminal');
+        });
+    </script>
+</body>
+</html>
