@@ -29,12 +29,12 @@ const MenuContainer = styled.div`
   padding: 0;
 `;
 
-const MenuButton = styled.button<{ active?: boolean }>`
+const MenuButton = styled.button<{ $active?: boolean }>`
   display: flex;
   align-items: center;
   height: 35px;
   padding: 0 8px;
-  background: ${props => props.active ? 'rgba(255, 255, 255, 0.1)' : 'transparent'};
+  background: ${props => props.$active ? 'rgba(255, 255, 255, 0.1)' : 'transparent'};
   border: none;
   color: var(--text-primary);
   cursor: pointer;
@@ -59,10 +59,10 @@ const MenuButton = styled.button<{ active?: boolean }>`
   }
 `;
 
-const DropdownMenu = styled.div<{ visible?: boolean; x?: number; y?: number }>`
+const DropdownMenu = styled.div<{ $visible?: boolean; $x?: number; $y?: number }>`
   position: fixed;
-  top: ${props => props.y || 0}px;
-  left: ${props => props.x || 0}px;
+  top: ${props => props.$y || 0}px;
+  left: ${props => props.$x || 0}px;
   min-width: 220px;
   max-width: 300px;
   background: #252526;
@@ -70,9 +70,9 @@ const DropdownMenu = styled.div<{ visible?: boolean; x?: number; y?: number }>`
   border-radius: 0;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
   padding: 4px 0;
-  display: ${props => props.visible ? 'block' : 'none'};
+  display: ${props => props.$visible ? 'block' : 'none'};
   z-index: 10000;
-  animation: ${props => props.visible ? 'menuSlideIn' : 'menuSlideOut'} 0.1s ease;
+  animation: ${props => props.$visible ? 'menuSlideIn' : 'menuSlideOut'} 0.1s ease;
 
   @keyframes menuSlideIn {
     from {
@@ -97,7 +97,7 @@ const DropdownMenu = styled.div<{ visible?: boolean; x?: number; y?: number }>`
   }
 `;
 
-const MenuItemButton = styled.button<{ disabled?: boolean; aiContext?: boolean }>`
+const MenuItemButton = styled.button<{ disabled?: boolean; $aiContext?: boolean }>`
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -248,7 +248,7 @@ export const MenuSystem: React.FC<MenuSystemProps> = ({ items, onAction }) => {
       <MenuItemButton
         key={item.id}
         disabled={item.disabled}
-        aiContext={item.aiContext}
+        $aiContext={item.aiContext}
         onClick={() => handleMenuItemClick(item)}
       >
         <div className="left-content">
@@ -269,7 +269,7 @@ export const MenuSystem: React.FC<MenuSystemProps> = ({ items, onAction }) => {
       {items.map(item => (
         <MenuButton
           key={item.id}
-          active={activeMenu === item.id}
+          $active={activeMenu === item.id}
           onClick={(e) => handleMenuClick(item, e)}
         >
           {item.icon && <span className="icon">{item.icon}</span>}
@@ -281,9 +281,9 @@ export const MenuSystem: React.FC<MenuSystemProps> = ({ items, onAction }) => {
         item.submenu && (
           <DropdownMenu
             key={`dropdown-${item.id}`}
-            visible={activeMenu === item.id}
-            x={menuPosition.x}
-            y={menuPosition.y}
+            $visible={activeMenu === item.id}
+            $x={menuPosition.x}
+            $y={menuPosition.y}
           >
             {item.submenu.map(renderMenuItem)}
           </DropdownMenu>

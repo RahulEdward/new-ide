@@ -1,14 +1,14 @@
 /* Modern IDE Design System */
 
 :root {
-  /* VS Code Color Palette - Dark Theme */
-  --color-primary: #007acc;
-  --color-primary-hover: #1e8ad6;
-  --color-primary-active: #005a9e;
-  --color-secondary: #0e639c;
-  --color-secondary-hover: #1177bb;
-  --color-accent: #007acc;
-  --color-accent-hover: #1e8ad6;
+  /* Orange Color Palette - Dark Theme */
+  --color-primary: #ff8c00;
+  --color-primary-hover: #ffa500;
+  --color-primary-active: #ff6b00;
+  --color-secondary: #ff7700;
+  --color-secondary-hover: #ff9933;
+  --color-accent: #ff8c00;
+  --color-accent-hover: #ffa500;
   
   /* VS Code Background Colors */
   --bg-primary: #1e1e1e;

@@ -22,7 +22,9 @@ class CustomIDE {
   }
 
   private setupEventHandlers(): void {
+    console.log('Setting up event handlers...');
     app.whenReady().then(() => {
+      console.log('App is ready!');
       this.createWindow();
       this.setupMenu();
       this.setupIPC();
@@ -42,6 +44,7 @@ class CustomIDE {
   }
 
   private createWindow(): void {
+    console.log('Creating window...');
     this.mainWindow = new BrowserWindow({
       width: 1400,
       height: 900,
@@ -62,14 +65,34 @@ class CustomIDE {
     });
 
     // Always load from the built files instead of dev server
-    this.mainWindow.loadFile(path.join(__dirname, '../renderer/index.html'));
+    const indexPath = path.join(__dirname, '../renderer/index.html');
+    console.log('Loading file:', indexPath);
+    
+    this.mainWindow.loadFile(indexPath).catch(err => {
+      console.error('Failed to load file:', err);
+    });
 
     this.mainWindow.once('ready-to-show', () => {
+      console.log('Window ready to show');
       this.mainWindow?.show();
+      this.mainWindow?.webContents.openDevTools();
+    });
+    
+    this.mainWindow.webContents.on('did-fail-load', (event, errorCode, errorDescription) => {
+      console.error('Failed to load:', errorCode, errorDescription);
+    });
+    
+    this.mainWindow.webContents.on('console-message', (event, level, message, line, sourceId) => {
+      console.log(`Renderer console [${level}]:`, message);
     });
 
     this.mainWindow.on('closed', () => {
+      console.log('Window closed');
       this.mainWindow = null;
+    });
+    
+    this.mainWindow.on('close', (e) => {
+      console.log('Window closing...');
     });
   }
 
@@ -187,14 +210,14 @@ class CustomIDE {
       return this.gitService.commit(repoPath, message);
     });
 
-    // Database Operations
-    ipcMain.handle('db:connect', async (_, connectionString: string) => {
-      return this.databaseService.connect(connectionString);
-    });
+    // Database Operations (temporarily disabled)
+    // ipcMain.handle('db:connect', async (_, connectionString: string) => {
+    //   return this.databaseService.connect(connectionString);
+    // });
 
-    ipcMain.handle('db:query', async (_, query: string) => {
-      return this.databaseService.executeQuery(query);
-    });
+    // ipcMain.handle('db:query', async (_, query: string) => {
+    //   return this.databaseService.executeQuery(query);
+    // });
 
     // Window Control Operations
     ipcMain.on('window:minimize', () => {
@@ -250,4 +273,6 @@ class CustomIDE {
 }
 
 // Initialize the IDE
+console.log('Initializing Custom IDE...');
 new CustomIDE();
+console.log('Custom IDE initialized');

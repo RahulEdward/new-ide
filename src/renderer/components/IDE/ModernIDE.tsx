@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import styled from 'styled-components';
-import { LayoutManager } from '../Layout/LayoutManager';
-import { DockablePanel } from '../Layout/DockablePanel';
+import { SimpleMonacoEditor } from '../Editor/SimpleMonacoEditor';
+
 import { MenuSystem, defaultMenuItems } from '../Menu/MenuSystem';
 import { ContextToolbar } from '../Toolbar/ContextToolbar';
 import { SmartStatusBar } from '../StatusBar/SmartStatusBar';
@@ -9,6 +9,7 @@ import { ThemeProvider, ThemeSelector } from '../Theme/ThemeProvider';
 import { KeyboardShortcutsProvider, ShortcutDisplay } from '../Shortcuts/KeyboardShortcuts';
 import { SimpleAIChat } from '../AIChat/SimpleAIChat';
 import { SettingsPanel } from '../Settings/SettingsPanel';
+import { ContextMenu } from '../ContextMenu/ContextMenu';
 
 interface ModernIDEProps {
   onAction?: (actionId: string) => void;
@@ -217,18 +218,18 @@ const ActivityBar = styled.div`
   gap: var(--spacing-xs);
 `;
 
-const ActivityBarItem = styled.button<{ active?: boolean }>`
+const ActivityBarItem = styled.button<{ $active?: boolean }>`
   width: 48px;
   height: 48px;
   border: none;
   background: transparent;
-  border-left: ${props => props.active ? '2px solid var(--color-primary)' : '2px solid transparent'};
+  border-left: ${props => props.$active ? '2px solid var(--color-primary)' : '2px solid transparent'};
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
   transition: all var(--transition-fast);
-  color: ${props => props.active ? 'var(--text-primary)' : 'var(--text-secondary)'};
+  color: ${props => props.$active ? 'var(--text-primary)' : 'var(--text-secondary)'};
   position: relative;
 
   &:hover {
@@ -243,7 +244,7 @@ const ActivityBarItem = styled.button<{ active?: boolean }>`
     bottom: 0;
     width: 2px;
     background: var(--color-primary);
-    opacity: ${props => props.active ? '1' : '0'};
+    opacity: ${props => props.$active ? '1' : '0'};
     transition: opacity var(--transition-fast);
   }
 `;
@@ -336,11 +337,11 @@ const TerminalPanel = styled.div`
   height: 100%;
 `;
 
-const RightSidebar = styled.div<{ visible: boolean }>`
-  width: ${props => props.visible ? '350px' : '0'};
+const RightSidebar = styled.div<{ $visible: boolean }>`
+  width: ${props => props.$visible ? '350px' : '0'};
   height: 100%;
   background: var(--bg-primary);
-  border-left: ${props => props.visible ? '1px solid var(--border-primary)' : 'none'};
+  border-left: ${props => props.$visible ? '1px solid var(--border-primary)' : 'none'};
   transition: width 0.2s ease;
   overflow: hidden;
   display: flex;
@@ -367,22 +368,22 @@ const TabBar = styled.div`
   min-height: 35px;
 `;
 
-const Tab = styled.div<{ active?: boolean }>`
+const Tab = styled.div<{ $active?: boolean }>`
   display: flex;
   align-items: center;
   gap: var(--spacing-xs);
   padding: 0 var(--spacing-md);
-  background: ${props => props.active ? 'var(--bg-primary)' : 'transparent'};
+  background: ${props => props.$active ? 'var(--bg-primary)' : 'transparent'};
   border-right: 1px solid var(--border-primary);
-  border-top: ${props => props.active ? '2px solid var(--color-primary)' : '2px solid transparent'};
+  border-top: ${props => props.$active ? '2px solid var(--color-primary)' : '2px solid transparent'};
   cursor: pointer;
   font-size: var(--font-size-sm);
-  color: ${props => props.active ? 'var(--text-primary)' : 'var(--text-secondary)'};
+  color: ${props => props.$active ? 'var(--text-primary)' : 'var(--text-secondary)'};
   min-width: 120px;
   height: 35px;
 
   &:hover {
-    background: ${props => props.active ? 'var(--bg-primary)' : 'var(--bg-elevated)'};
+    background: ${props => props.$active ? 'var(--bg-primary)' : 'var(--bg-elevated)'};
     color: var(--text-primary);
   }
 `;
@@ -468,6 +469,7 @@ export const ModernIDE: React.FC<ModernIDEProps> = ({ onAction }) => {
   const [showSettings, setShowSettings] = useState(false);
   const [hasOpenFiles, setHasOpenFiles] = useState(false);
   const [showAIChat, setShowAIChat] = useState(false);
+  const [contextMenu, setContextMenu] = useState<{ x: number; y: number; items: any[] } | null>(null);
 
   // Handle window controls
   const handleMinimize = () => {
@@ -486,6 +488,30 @@ export const ModernIDE: React.FC<ModernIDEProps> = ({ onAction }) => {
     if (window.electronAPI) {
       window.electronAPI.close();
     }
+  };
+
+  // Handle context menu
+  const handleContextMenu = (event: React.MouseEvent) => {
+    event.preventDefault();
+    
+    const contextMenuItems = [
+      { id: 'cut', label: 'Cut', shortcut: 'Ctrl+X' },
+      { id: 'copy', label: 'Copy', shortcut: 'Ctrl+C' },
+      { id: 'paste', label: 'Paste', shortcut: 'Ctrl+V' },
+      { separator: true },
+      { id: 'find', label: 'Find', shortcut: 'Ctrl+F' },
+      { id: 'replace', label: 'Replace', shortcut: 'Ctrl+H' },
+      { separator: true },
+      { id: 'ai-explain', label: 'AI: Explain Code', icon: '🤖' },
+      { id: 'ai-refactor', label: 'AI: Refactor', icon: '🤖' },
+      { id: 'ai-review', label: 'AI: Code Review', icon: '🤖' },
+    ];
+
+    setContextMenu({
+      x: event.clientX,
+      y: event.clientY,
+      items: contextMenuItems
+    });
   };
 
   // Handle menu actions
@@ -782,12 +808,12 @@ export const ModernIDE: React.FC<ModernIDEProps> = ({ onAction }) => {
             <VSCodeLayout>
               {/* Activity Bar */}
               <ActivityBar>
-                <ActivityBarItem active={currentContext === 'file'} onClick={() => setCurrentContext('file')} title="Explorer">
+                <ActivityBarItem $active={currentContext === 'file'} onClick={() => setCurrentContext('file')} title="Explorer">
                   <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M3 3h7l2 2h9v14H3V3z"/>
                   </svg>
                 </ActivityBarItem>
-                <ActivityBarItem active={currentContext === 'git'} onClick={() => setCurrentContext('git')} title="Source Control">
+                <ActivityBarItem $active={currentContext === 'git'} onClick={() => setCurrentContext('git')} title="Source Control">
                   <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <circle cx="18" cy="18" r="3"/>
                     <circle cx="6" cy="6" r="3"/>
@@ -795,12 +821,12 @@ export const ModernIDE: React.FC<ModernIDEProps> = ({ onAction }) => {
                     <line x1="6" y1="9" x2="6" y2="21"/>
                   </svg>
                 </ActivityBarItem>
-                <ActivityBarItem active={currentContext === 'debug'} onClick={() => setCurrentContext('debug')} title="Run and Debug">
+                <ActivityBarItem $active={currentContext === 'debug'} onClick={() => setCurrentContext('debug')} title="Run and Debug">
                   <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <polygon points="5 3 19 12 5 21 5 3"/>
                   </svg>
                 </ActivityBarItem>
-                <ActivityBarItem active={showAIChat} onClick={() => setShowAIChat(!showAIChat)} title="AI Assistant">
+                <ActivityBarItem $active={showAIChat} onClick={() => setShowAIChat(!showAIChat)} title="AI Assistant">
                   <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <circle cx="12" cy="12" r="10"/>
                     <circle cx="12" cy="12" r="3"/>
@@ -814,7 +840,7 @@ export const ModernIDE: React.FC<ModernIDEProps> = ({ onAction }) => {
                     <line x1="16.24" y1="7.76" x2="19.07" y2="4.93"/>
                   </svg>
                 </ActivityBarItem>
-                <ActivityBarItem active={currentContext === 'terminal'} onClick={() => setCurrentContext('terminal')} title="Terminal">
+                <ActivityBarItem $active={currentContext === 'terminal'} onClick={() => setCurrentContext('terminal')} title="Terminal">
                   <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <polyline points="4 17 10 11 4 5"/>
                     <line x1="12" y1="19" x2="20" y2="19"/>
@@ -895,19 +921,17 @@ export const ModernIDE: React.FC<ModernIDEProps> = ({ onAction }) => {
               </Sidebar>
 
               {/* Editor Area */}
-              <EditorArea>
+              <EditorArea onContextMenu={handleContextMenu}>
                 {hasOpenFiles ? (
                   <EditorContainer>
                     <TabBar>
-                      <Tab active>
+                      <Tab $active>
                         <TabLabel>Untitled-1</TabLabel>
                         <TabClose onClick={() => setHasOpenFiles(false)}>×</TabClose>
                       </Tab>
                     </TabBar>
                     <EditorContent>
-                      <LayoutManager
-                        panels={[]}
-                      />
+                      <SimpleMonacoEditor />
                     </EditorContent>
                   </EditorContainer>
                 ) : (
@@ -936,7 +960,7 @@ export const ModernIDE: React.FC<ModernIDEProps> = ({ onAction }) => {
               </EditorArea>
 
               {/* Right Sidebar - AI Chat */}
-              <RightSidebar visible={showAIChat}>
+              <RightSidebar $visible={showAIChat}>
                 <SimpleAIChat
                   onSendMessage={async (message) => {
                     // TODO: Implement AI API call
@@ -955,6 +979,16 @@ export const ModernIDE: React.FC<ModernIDEProps> = ({ onAction }) => {
 
           {/* Settings Panel */}
           <SettingsPanel visible={showSettings} onClose={() => setShowSettings(false)} />
+
+          {/* Context Menu */}
+          {contextMenu && (
+            <ContextMenu
+              items={contextMenu.items}
+              position={{ x: contextMenu.x, y: contextMenu.y }}
+              onClose={() => setContextMenu(null)}
+              onItemClick={handleMenuAction}
+            />
+          )}
         </IDEContainer>
       </KeyboardShortcutsProvider>
     </ThemeProvider>

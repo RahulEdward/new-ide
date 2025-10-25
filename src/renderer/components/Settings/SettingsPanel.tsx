@@ -6,10 +6,10 @@ interface SettingsPanelProps {
   onClose: () => void;
 }
 
-const SettingsContainer = styled.div<{ visible: boolean }>`
+const SettingsContainer = styled.div<{ $visible: boolean }>`
   position: fixed;
   top: 0;
-  right: ${props => props.visible ? '0' : '-600px'};
+  right: ${props => props.$visible ? '0' : '-600px'};
   width: 600px;
   height: 100vh;
   background: var(--bg-primary);
@@ -87,17 +87,17 @@ const Sidebar = styled.div`
   padding: 8px 0;
 `;
 
-const SidebarItem = styled.button<{ active: boolean }>`
+const SidebarItem = styled.button<{ $active: boolean }>`
   width: 100%;
   padding: 10px 20px;
   border: none;
-  background: ${props => props.active ? 'var(--bg-tertiary)' : 'transparent'};
-  color: ${props => props.active ? 'var(--text-primary)' : 'var(--text-secondary)'};
+  background: ${props => props.$active ? 'var(--bg-tertiary)' : 'transparent'};
+  color: ${props => props.$active ? 'var(--text-primary)' : 'var(--text-secondary)'};
   text-align: left;
   font-size: 13px;
   cursor: pointer;
   transition: all 0.15s ease;
-  border-left: 2px solid ${props => props.active ? 'var(--color-primary)' : 'transparent'};
+  border-left: 2px solid ${props => props.$active ? 'var(--color-primary)' : 'transparent'};
 
   &:hover {
     background: var(--bg-tertiary);
@@ -193,10 +193,10 @@ const ThemeGrid = styled.div`
   gap: 12px;
 `;
 
-const ThemeCard = styled.div<{ active: boolean }>`
+const ThemeCard = styled.div<{ $active: boolean }>`
   padding: 16px;
   background: var(--bg-secondary);
-  border: 2px solid ${props => props.active ? 'var(--color-primary)' : 'var(--border-primary)'};
+  border: 2px solid ${props => props.$active ? 'var(--color-primary)' : 'var(--border-primary)'};
   border-radius: 6px;
   cursor: pointer;
   transition: all 0.15s ease;
@@ -269,23 +269,23 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({ visible, onClose }
             <Section>
               <SectionTitle>Theme</SectionTitle>
               <ThemeGrid>
-                <ThemeCard active={theme === 'dark'} onClick={() => setTheme('dark')}>
+                <ThemeCard $active={theme === 'dark'} onClick={() => setTheme('dark')}>
                   <ThemeName>Dark</ThemeName>
                   <ThemePreview>
                     <ColorBox color="#1e1e1e" />
                     <ColorBox color="#252526" />
-                    <ColorBox color="#007acc" />
+                    <ColorBox color="#ff8c00" />
                   </ThemePreview>
                 </ThemeCard>
-                <ThemeCard active={theme === 'light'} onClick={() => setTheme('light')}>
+                <ThemeCard $active={theme === 'light'} onClick={() => setTheme('light')}>
                   <ThemeName>Light</ThemeName>
                   <ThemePreview>
                     <ColorBox color="#ffffff" />
                     <ColorBox color="#f3f3f3" />
-                    <ColorBox color="#007acc" />
+                    <ColorBox color="#ff8c00" />
                   </ThemePreview>
                 </ThemeCard>
-                <ThemeCard active={theme === 'high-contrast'} onClick={() => setTheme('high-contrast')}>
+                <ThemeCard $active={theme === 'high-contrast'} onClick={() => setTheme('high-contrast')}>
                   <ThemeName>High Contrast</ThemeName>
                   <ThemePreview>
                     <ColorBox color="#000000" />
@@ -293,12 +293,12 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({ visible, onClose }
                     <ColorBox color="#00ff00" />
                   </ThemePreview>
                 </ThemeCard>
-                <ThemeCard active={theme === 'system'} onClick={() => setTheme('system')}>
+                <ThemeCard $active={theme === 'system'} onClick={() => setTheme('system')}>
                   <ThemeName>System Theme</ThemeName>
                   <ThemePreview>
                     <ColorBox color="#2d2d30" />
                     <ColorBox color="#3e3e42" />
-                    <ColorBox color="#007acc" />
+                    <ColorBox color="#ff8c00" />
                   </ThemePreview>
                 </ThemeCard>
               </ThemeGrid>
@@ -465,7 +465,7 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({ visible, onClose }
   };
 
   return (
-    <SettingsContainer visible={visible}>
+    <SettingsContainer $visible={visible}>
       <SettingsHeader>
         <HeaderTitle>Settings</HeaderTitle>
         <CloseButton onClick={onClose}>
@@ -478,19 +478,19 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({ visible, onClose }
 
       <SettingsContent>
         <Sidebar>
-          <SidebarItem active={activeTab === 'appearance'} onClick={() => setActiveTab('appearance')}>
+          <SidebarItem $active={activeTab === 'appearance'} onClick={() => setActiveTab('appearance')}>
             Appearance
           </SidebarItem>
-          <SidebarItem active={activeTab === 'editor'} onClick={() => setActiveTab('editor')}>
+          <SidebarItem $active={activeTab === 'editor'} onClick={() => setActiveTab('editor')}>
             Editor
           </SidebarItem>
-          <SidebarItem active={activeTab === 'ai'} onClick={() => setActiveTab('ai')}>
+          <SidebarItem $active={activeTab === 'ai'} onClick={() => setActiveTab('ai')}>
             AI Assistant
           </SidebarItem>
-          <SidebarItem active={activeTab === 'shortcuts'} onClick={() => setActiveTab('shortcuts')}>
+          <SidebarItem $active={activeTab === 'shortcuts'} onClick={() => setActiveTab('shortcuts')}>
             Shortcuts
           </SidebarItem>
-          <SidebarItem active={activeTab === 'about'} onClick={() => setActiveTab('about')}>
+          <SidebarItem $active={activeTab === 'about'} onClick={() => setActiveTab('about')}>
             About
           </SidebarItem>
         </Sidebar>

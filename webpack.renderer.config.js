@@ -56,7 +56,8 @@ module.exports = {
   plugins: [
     new HtmlWebpackPlugin({
       template: './src/renderer/index.html',
-      filename: 'index.html'
+      filename: 'index.html',
+      inject: 'body'
     }),
     new MiniCssExtractPlugin({
       filename: 'styles.css'
@@ -68,6 +69,9 @@ module.exports = {
           to: 'vs'
         }
       ]
+    }),
+    new (require('webpack')).DefinePlugin({
+      'global': 'window'
     })
   ],
   devtool: process.env.NODE_ENV === 'development' ? 'source-map' : false

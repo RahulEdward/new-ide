@@ -17,7 +17,9 @@ interface SmartStatusBarProps {
   compact?: boolean;
 }
 
-const StatusBarContainer = styled.div<{ compact?: boolean }>`
+const StatusBarContainer = styled.div.withConfig({
+  shouldForwardProp: (prop) => prop !== 'compact',
+})<{ compact?: boolean }>`
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -54,9 +56,9 @@ const StatusSection = styled.div`
 `;
 
 const StatusItemButton = styled.button<{ 
-  clickable?: boolean; 
-  priority?: 'high' | 'medium' | 'low';
-  aiIndicator?: boolean;
+  $clickable?: boolean; 
+  $priority?: 'high' | 'medium' | 'low';
+  $aiIndicator?: boolean;
 }>`
   display: flex;
   align-items: center;
@@ -66,7 +68,7 @@ const StatusItemButton = styled.button<{
   background: transparent;
   border: none;
   color: inherit;
-  cursor: ${props => props.clickable ? 'pointer' : 'default'};
+  cursor: ${props => props.$clickable ? 'pointer' : 'default'};
   font-size: inherit;
   font-family: inherit;
   border-radius: 0;
@@ -74,7 +76,7 @@ const StatusItemButton = styled.button<{
   white-space: nowrap;
   position: relative;
 
-  ${props => props.clickable && `
+  ${props => props.$clickable && `
     &:hover {
       background: rgba(255, 255, 255, 0.1);
     }
@@ -84,12 +86,12 @@ const StatusItemButton = styled.button<{
     }
   `}
 
-  ${props => props.priority === 'high' && `
+  ${props => props.$priority === 'high' && `
     font-weight: 500;
     color: var(--text-primary);
   `}
 
-  ${props => props.aiIndicator && `
+  ${props => props.$aiIndicator && `
     &::before {
       content: '';
       position: absolute;
@@ -320,9 +322,9 @@ export const SmartStatusBar: React.FC<SmartStatusBarProps> = ({
   const renderStatusItem = (item: StatusItem) => (
     <StatusItemButton
       key={item.id}
-      clickable={!!(item.onClick || onItemClick)}
-      priority={item.priority}
-      aiIndicator={item.id.includes('ai')}
+      $clickable={!!(item.onClick || onItemClick)}
+      $priority={item.priority}
+      $aiIndicator={item.id.includes('ai')}
       onClick={() => handleItemClick(item)}
       title={item.tooltip}
     >

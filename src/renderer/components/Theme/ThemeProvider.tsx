@@ -201,11 +201,11 @@ const darkTheme: Theme = {
     
     borderPrimary: '#404040',
     borderSecondary: '#595959',
-    borderFocus: '#0078d4',
+    borderFocus: '#ff8c00',
     
-    accentPrimary: '#0078d4',
-    accentSecondary: '#106ebe',
-    accentAI: '#00d4ff',
+    accentPrimary: '#ff8c00',
+    accentSecondary: '#ff6b00',
+    accentAI: '#ff9933',
     
     statusSuccess: '#22c55e',
     statusWarning: '#fbbf24',
@@ -251,11 +251,11 @@ const lightTheme: Theme = {
     
     borderPrimary: '#e0e0e0',
     borderSecondary: '#cccccc',
-    borderFocus: '#0078d4',
+    borderFocus: '#ff8c00',
     
-    accentPrimary: '#0078d4',
-    accentSecondary: '#106ebe',
-    accentAI: '#0099cc',
+    accentPrimary: '#ff8c00',
+    accentSecondary: '#ff6b00',
+    accentAI: '#ff9933',
     
     statusSuccess: '#16a34a',
     statusWarning: '#d97706',
