@@ -39,21 +39,21 @@ export const ContextAwareToolbar: React.FC<ContextAwareToolbarProps> = ({
     const baseActions: ToolbarAction[] = [
       {
         id: 'new-file',
-        icon: '📄',
+        icon: '⊕',
         label: 'New File',
         tooltip: 'Create new file (Ctrl+N)',
         action: () => onAction?.('new-file'),
       },
       {
         id: 'save',
-        icon: '💾',
+        icon: '⎘',
         label: 'Save',
         tooltip: 'Save file (Ctrl+S)',
         action: () => onAction?.('save'),
       },
       {
         id: 'save-all',
-        icon: '💾',
+        icon: '⎘',
         label: 'Save All',
         tooltip: 'Save all files (Ctrl+K S)',
         action: () => onAction?.('save-all'),
@@ -78,14 +78,14 @@ export const ContextAwareToolbar: React.FC<ContextAwareToolbarProps> = ({
       { id: 'sep2', icon: '', label: '', separator: true, action: () => {} },
       {
         id: 'find',
-        icon: '🔍',
+        icon: '⌕',
         label: 'Find',
         tooltip: 'Find (Ctrl+F)',
         action: () => onAction?.('find'),
       },
       {
         id: 'replace',
-        icon: '🔄',
+        icon: '⇄',
         label: 'Replace',
         tooltip: 'Replace (Ctrl+H)',
         action: () => onAction?.('replace'),
@@ -98,7 +98,7 @@ export const ContextAwareToolbar: React.FC<ContextAwareToolbarProps> = ({
         { id: 'sep-ai', icon: '', label: '', separator: true, action: () => {} },
         {
           id: 'ai-assist',
-          icon: '✨',
+          icon: '◈',
           label: 'AI Assist',
           tooltip: 'Open AI Assistant (Ctrl+Shift+A)',
           action: () => onAction?.('ai-assist'),
@@ -106,7 +106,7 @@ export const ContextAwareToolbar: React.FC<ContextAwareToolbarProps> = ({
         },
         {
           id: 'ai-explain',
-          icon: '💡',
+          icon: 'ⓘ',
           label: 'Explain',
           tooltip: 'Explain selected code',
           action: () => onAction?.('ai-explain'),
@@ -114,7 +114,7 @@ export const ContextAwareToolbar: React.FC<ContextAwareToolbarProps> = ({
         },
         {
           id: 'ai-refactor',
-          icon: '🔧',
+          icon: '⚙',
           label: 'Refactor',
           tooltip: 'AI-powered refactoring',
           action: () => onAction?.('ai-refactor'),
@@ -133,14 +133,14 @@ export const ContextAwareToolbar: React.FC<ContextAwareToolbarProps> = ({
           baseActions.push(
             {
               id: 'format',
-              icon: '🎨',
+              icon: '≡',
               label: 'Format',
               tooltip: 'Format document (Shift+Alt+F)',
               action: () => onAction?.('format'),
             },
             {
               id: 'lint',
-              icon: '🔍',
+              icon: '✓',
               label: 'Lint',
               tooltip: 'Run linter',
               action: () => onAction?.('lint'),
@@ -150,7 +150,7 @@ export const ContextAwareToolbar: React.FC<ContextAwareToolbarProps> = ({
         case 'markdown':
           baseActions.push({
             id: 'preview',
-            icon: '👁️',
+            icon: '◐',
             label: 'Preview',
             tooltip: 'Toggle preview',
             action: () => onAction?.('preview'),
@@ -165,28 +165,28 @@ export const ContextAwareToolbar: React.FC<ContextAwareToolbarProps> = ({
         { id: 'sep-debug', icon: '', label: '', separator: true, action: () => {} },
         {
           id: 'continue',
-          icon: '▶️',
+          icon: '▶',
           label: 'Continue',
           tooltip: 'Continue (F5)',
           action: () => onAction?.('continue'),
         },
         {
           id: 'step-over',
-          icon: '⤵️',
+          icon: '↷',
           label: 'Step Over',
           tooltip: 'Step Over (F10)',
           action: () => onAction?.('step-over'),
         },
         {
           id: 'step-into',
-          icon: '⤴️',
+          icon: '↓',
           label: 'Step Into',
           tooltip: 'Step Into (F11)',
           action: () => onAction?.('step-into'),
         },
         {
           id: 'stop',
-          icon: '⏹️',
+          icon: '■',
           label: 'Stop',
           tooltip: 'Stop Debugging (Shift+F5)',
           action: () => onAction?.('stop'),
@@ -208,14 +208,14 @@ export const ContextAwareToolbar: React.FC<ContextAwareToolbarProps> = ({
         },
         {
           id: 'git-push',
-          icon: '⬆️',
+          icon: '↑',
           label: 'Push',
           tooltip: 'Push to remote',
           action: () => onAction?.('git-push'),
         },
         {
           id: 'git-pull',
-          icon: '⬇️',
+          icon: '↓',
           label: 'Pull',
           tooltip: 'Pull from remote',
           action: () => onAction?.('git-pull'),

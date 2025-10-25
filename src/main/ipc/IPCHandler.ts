@@ -389,7 +389,31 @@ export class IPCHandler {
     });
 
     ipcMain.handle('git:checkout', async (_, repoPath: string, branch: string) => {
-      return this.gitService.checkout(repoPath, branch);
+      return this.gitService.switchBranch(repoPath, branch);
+    });
+
+    ipcMain.handle('git:addRemote', async (_, repoPath: string, name: string, url: string) => {
+      return this.gitService.addRemote(repoPath, name, url);
+    });
+
+    ipcMain.handle('git:removeRemote', async (_, repoPath: string, name: string) => {
+      return this.gitService.removeRemote(repoPath, name);
+    });
+
+    ipcMain.handle('git:getCommitHistory', async (_, repoPath: string, maxCount?: number) => {
+      return this.gitService.getCommitHistory(repoPath, maxCount);
+    });
+
+    ipcMain.handle('git:getDiff', async (_, repoPath: string, filePath?: string) => {
+      return this.gitService.getDiff(repoPath, filePath);
+    });
+
+    ipcMain.handle('git:addFiles', async (_, repoPath: string, files: string[]) => {
+      return this.gitService.addFiles(repoPath, files);
+    });
+
+    ipcMain.handle('git:getRemotes', async (_, repoPath: string) => {
+      return this.gitService.getRemotes(repoPath);
     });
   }
 

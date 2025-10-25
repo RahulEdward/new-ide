@@ -21,13 +21,13 @@ const StatusBarContainer = styled.div<{ compact?: boolean }>`
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: ${props => props.compact ? '20px' : '24px'};
-  background: var(--surface-primary);
-  border-top: 1px solid var(--border-primary);
-  font-size: var(--font-size-xs);
-  color: var(--text-secondary);
+  height: 22px;
+  background: #1e1e1e;
+  border-top: 1px solid #3e3e42;
+  font-size: 12px;
+  color: #cccccc;
   user-select: none;
-  padding: 0 var(--spacing-sm);
+  padding: 0 8px;
   overflow: hidden;
 `;
 
@@ -60,28 +60,27 @@ const StatusItemButton = styled.button<{
 }>`
   display: flex;
   align-items: center;
-  gap: var(--spacing-xs);
-  padding: var(--spacing-xs);
+  gap: 6px;
+  padding: 0 8px;
+  height: 22px;
   background: transparent;
   border: none;
   color: inherit;
   cursor: ${props => props.clickable ? 'pointer' : 'default'};
   font-size: inherit;
   font-family: inherit;
-  border-radius: var(--radius-sm);
-  transition: all var(--transition-fast);
+  border-radius: 0;
+  transition: background 0.1s ease;
   white-space: nowrap;
   position: relative;
 
   ${props => props.clickable && `
     &:hover {
-      background: var(--surface-secondary);
-      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.1);
     }
 
     &:focus {
-      outline: 1px solid var(--accent-primary);
-      outline-offset: -1px;
+      outline: none;
     }
   `}
 
@@ -247,13 +246,15 @@ export const SmartStatusBar: React.FC<SmartStatusBarProps> = ({
       id: 'git-branch',
       content: (
         <>
-          <span className="icon">🌿</span>
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor">
+            <path d="M11.5 3.5a2 2 0 1 1 0 4 2 2 0 0 1 0-4zm0 1a1 1 0 1 0 0 2 1 1 0 0 0 0-2zM4.5 8.5a2 2 0 1 1 0 4 2 2 0 0 1 0-4zm0 1a1 1 0 1 0 0 2 1 1 0 0 0 0-2zm7-9a2 2 0 1 1 0 4 2 2 0 0 1 0-4zm0 1a1 1 0 1 0 0 2 1 1 0 0 0 0-2z"/>
+          </svg>
           <span className="text">{gitStatus.branch}</span>
           {gitStatus.changes > 0 && (
-            <StatusIndicator type="warning">
-              <div className="indicator" />
-              <span>{gitStatus.changes}</span>
-            </StatusIndicator>
+            <>
+              <span className="text">*</span>
+              <span className="text">{gitStatus.changes}</span>
+            </>
           )}
         </>
       ),
@@ -262,56 +263,13 @@ export const SmartStatusBar: React.FC<SmartStatusBarProps> = ({
       position: 'left',
       onClick: () => console.log('Open git panel')
     },
-    {
-      id: 'file-info',
-      content: (
-        <>
-          <span className="text">{editorStatus.language}</span>
-          <span className="text">•</span>
-          <span className="text">{editorStatus.encoding}</span>
-          <span className="text">•</span>
-          <span className="text">{editorStatus.eol}</span>
-        </>
-      ),
-      tooltip: `Language: ${editorStatus.language}, Encoding: ${editorStatus.encoding}`,
-      priority: 'medium',
-      position: 'left'
-    },
 
-    // Center section - AI status
-    {
-      id: 'ai-status',
-      content: (
-        <AIStatusPanel>
-          <StatusIndicator type="ai" animated={aiStatus.processing}>
-            <div className="indicator" />
-          </StatusIndicator>
-          <span className="text">{aiStatus.model}</span>
-          {aiStatus.processing && <span className="text">Processing...</span>}
-          <span className="text">
-            {aiStatus.tokensUsed}/{aiStatus.tokensLimit}
-          </span>
-          <ProgressBar progress={(aiStatus.tokensUsed / aiStatus.tokensLimit) * 100} />
-        </AIStatusPanel>
-      ),
-      tooltip: `AI Model: ${aiStatus.model}, Tokens: ${aiStatus.tokensUsed}/${aiStatus.tokensLimit}`,
-      priority: 'high',
-      position: 'center',
-      onClick: () => console.log('Open AI settings')
-    },
-
-    // Right section - System status and cursor position
+    // Right section - Cursor position and file info
     {
       id: 'cursor-position',
       content: (
         <>
           <span className="text">Ln {editorStatus.line}, Col {editorStatus.column}</span>
-          {editorStatus.selection && (
-            <>
-              <span className="text">•</span>
-              <span className="text">{editorStatus.selection}</span>
-            </>
-          )}
         </>
       ),
       tooltip: `Line ${editorStatus.line}, Column ${editorStatus.column}`,
@@ -320,24 +278,37 @@ export const SmartStatusBar: React.FC<SmartStatusBarProps> = ({
       onClick: () => console.log('Go to line')
     },
     {
-      id: 'system-status',
+      id: 'file-info',
       content: (
         <>
-          <span className="icon">💻</span>
-          <span className="text">CPU {systemStatus.cpu}%</span>
-          <span className="text">•</span>
-          <span className="text">RAM {systemStatus.memory}%</span>
-          <StatusIndicator 
-            type={systemStatus.network === 'online' ? 'success' : 'error'}
-          >
-            <div className="indicator" />
-          </StatusIndicator>
+          <span className="text">{editorStatus.encoding}</span>
         </>
       ),
-      tooltip: `CPU: ${systemStatus.cpu}%, Memory: ${systemStatus.memory}%, Network: ${systemStatus.network}`,
+      tooltip: `Encoding: ${editorStatus.encoding}`,
       priority: 'medium',
-      position: 'right',
-      onClick: () => console.log('Open system monitor')
+      position: 'right'
+    },
+    {
+      id: 'eol',
+      content: (
+        <>
+          <span className="text">{editorStatus.eol}</span>
+        </>
+      ),
+      tooltip: `End of Line: ${editorStatus.eol}`,
+      priority: 'medium',
+      position: 'right'
+    },
+    {
+      id: 'language',
+      content: (
+        <>
+          <span className="text">{editorStatus.language}</span>
+        </>
+      ),
+      tooltip: `Language: ${editorStatus.language}`,
+      priority: 'medium',
+      position: 'right'
     }
   ];
 

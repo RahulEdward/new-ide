@@ -3,20 +3,20 @@ import * as path from 'path';
 import { FileSystemService } from './services/FileSystemService';
 import { TerminalService } from './services/TerminalService';
 import { GitService } from './services/GitService';
-import { DatabaseService } from './services/DatabaseService';
+// import { DatabaseService } from './services/DatabaseService'; // Temporarily disabled
 
 class CustomIDE {
   private mainWindow: BrowserWindow | null = null;
   private fileSystemService: FileSystemService;
   private terminalService: TerminalService;
   private gitService: GitService;
-  private databaseService: DatabaseService;
+  // private databaseService: DatabaseService; // Temporarily disabled
 
   constructor() {
     this.fileSystemService = new FileSystemService();
     this.terminalService = new TerminalService();
     this.gitService = new GitService();
-    this.databaseService = new DatabaseService();
+    // this.databaseService = new DatabaseService(); // Temporarily disabled
     
     this.setupEventHandlers();
   }
@@ -61,14 +61,8 @@ class CustomIDE {
       show: false
     });
 
-    const isDev = process.env.NODE_ENV === 'development';
-    
-    if (isDev) {
-      this.mainWindow.loadURL('http://localhost:3000');
-      this.mainWindow.webContents.openDevTools();
-    } else {
-      this.mainWindow.loadFile(path.join(__dirname, '../renderer/index.html'));
-    }
+    // Always load from the built files instead of dev server
+    this.mainWindow.loadFile(path.join(__dirname, '../renderer/index.html'));
 
     this.mainWindow.once('ready-to-show', () => {
       this.mainWindow?.show();
@@ -200,6 +194,29 @@ class CustomIDE {
 
     ipcMain.handle('db:query', async (_, query: string) => {
       return this.databaseService.executeQuery(query);
+    });
+
+    // Window Control Operations
+    ipcMain.on('window:minimize', () => {
+      if (this.mainWindow) {
+        this.mainWindow.minimize();
+      }
+    });
+
+    ipcMain.on('window:maximize', () => {
+      if (this.mainWindow) {
+        if (this.mainWindow.isMaximized()) {
+          this.mainWindow.unmaximize();
+        } else {
+          this.mainWindow.maximize();
+        }
+      }
+    });
+
+    ipcMain.on('window:close', () => {
+      if (this.mainWindow) {
+        this.mainWindow.close();
+      }
     });
   }
 

@@ -1,0 +1,61 @@
+.virtual-scroll-editor {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: #1e1e1e;
+  color: #d4d4d4;
+  font-family: 'Consolas', 'Monaco', monospace;
+}
+
+.editor-info {
+  display: flex;
+  gap: 20px;
+  padding: 8px 12px;
+  background: #252526;
+  border-bottom: 1px solid #3c3c3c;
+  font-size: 12px;
+  color: #858585;
+}
+
+.editor-line {
+  display: flex;
+  align-items: center;
+  padding: 0 8px;
+  cursor: text;
+  transition: background 0.1s;
+}
+
+.editor-line:hover {
+  background: #2a2d2e;
+}
+
+.editor-line.editing {
+  background: #2d2d30;
+}
+
+.line-number {
+  display: inline-block;
+  width: 50px;
+  text-align: right;
+  padding-right: 12px;
+  color: #858585;
+  user-select: none;
+  flex-shrink: 0;
+}
+
+.line-content {
+  flex: 1;
+  white-space: pre;
+  color: #d4d4d4;
+}
+
+.line-input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: #d4d4d4;
+  font-family: inherit;
+  font-size: inherit;
+  padding: 0;
+}

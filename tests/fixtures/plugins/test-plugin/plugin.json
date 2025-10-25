@@ -1,0 +1,13 @@
+{
+  "id": "test-plugin",
+  "name": "Test Plugin",
+  "version": "1.0.0",
+  "description": "A test plugin for unit testing",
+  "author": "Test Author",
+  "category": "tool",
+  "main": "index.js",
+  "engines": {
+    "ide": "^1.0.0"
+  },
+  "permissions": ["commands", "window"]
+}

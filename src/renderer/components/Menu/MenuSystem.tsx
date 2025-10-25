@@ -2,8 +2,8 @@ import React, { useState, useRef, useEffect } from 'react';
 import styled from 'styled-components';
 
 interface MenuItem {
-  id: string;
-  label: string;
+  id?: string;
+  label?: string;
   icon?: string;
   shortcut?: string;
   action?: () => void;
@@ -21,30 +21,30 @@ interface MenuSystemProps {
 const MenuContainer = styled.div`
   display: flex;
   align-items: center;
-  height: var(--menu-height, 32px);
-  background: var(--surface-primary);
-  border-bottom: 1px solid var(--border-primary);
-  font-size: var(--font-size-sm);
+  height: 100%;
+  background: transparent;
+  font-size: 13px;
   user-select: none;
   z-index: 1000;
+  padding: 0;
 `;
 
 const MenuButton = styled.button<{ active?: boolean }>`
   display: flex;
   align-items: center;
-  gap: var(--spacing-xs);
-  padding: var(--spacing-xs) var(--spacing-sm);
-  background: ${props => props.active ? 'var(--surface-secondary)' : 'transparent'};
+  height: 35px;
+  padding: 0 8px;
+  background: ${props => props.active ? 'rgba(255, 255, 255, 0.1)' : 'transparent'};
   border: none;
   color: var(--text-primary);
   cursor: pointer;
   font-size: inherit;
   font-family: inherit;
-  border-radius: var(--radius-sm);
-  transition: all var(--transition-fast);
+  border-radius: 0;
+  transition: background var(--transition-fast);
 
   &:hover {
-    background: var(--surface-secondary);
+    background: rgba(255, 255, 255, 0.1);
   }
 
   &:focus {
@@ -63,21 +63,21 @@ const DropdownMenu = styled.div<{ visible?: boolean; x?: number; y?: number }>`
   position: fixed;
   top: ${props => props.y || 0}px;
   left: ${props => props.x || 0}px;
-  min-width: 200px;
+  min-width: 220px;
   max-width: 300px;
-  background: var(--surface-elevated);
-  border: 1px solid var(--border-primary);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-lg);
-  padding: var(--spacing-xs);
+  background: #252526;
+  border: 1px solid #454545;
+  border-radius: 0;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+  padding: 4px 0;
   display: ${props => props.visible ? 'block' : 'none'};
   z-index: 10000;
-  animation: ${props => props.visible ? 'menuSlideIn' : 'menuSlideOut'} var(--transition-fast);
+  animation: ${props => props.visible ? 'menuSlideIn' : 'menuSlideOut'} 0.1s ease;
 
   @keyframes menuSlideIn {
     from {
       opacity: 0;
-      transform: translateY(-4px);
+      transform: translateY(-2px);
     }
     to {
       opacity: 1;
@@ -92,7 +92,7 @@ const DropdownMenu = styled.div<{ visible?: boolean; x?: number; y?: number }>`
     }
     to {
       opacity: 0;
-      transform: translateY(-4px);
+      transform: translateY(-2px);
     }
   }
 `;
@@ -102,25 +102,26 @@ const MenuItemButton = styled.button<{ disabled?: boolean; aiContext?: boolean }
   align-items: center;
   justify-content: space-between;
   width: 100%;
-  padding: var(--spacing-xs) var(--spacing-sm);
+  padding: 5px 20px;
   background: transparent;
   border: none;
-  color: ${props => props.disabled ? 'var(--text-disabled)' : 'var(--text-primary)'};
+  color: ${props => props.disabled ? '#656565' : '#cccccc'};
   cursor: ${props => props.disabled ? 'not-allowed' : 'pointer'};
-  font-size: var(--font-size-sm);
+  font-size: 13px;
   font-family: inherit;
   text-align: left;
-  border-radius: var(--radius-sm);
-  transition: all var(--transition-fast);
+  border-radius: 0;
+  transition: background 0.1s ease;
   position: relative;
+  height: 28px;
 
   &:hover:not(:disabled) {
-    background: var(--surface-secondary);
+    background: #094771;
+    color: #ffffff;
   }
 
   &:focus {
-    outline: 2px solid var(--accent-primary);
-    outline-offset: -2px;
+    outline: none;
   }
 
   ${props => props.aiContext && `
@@ -132,7 +133,7 @@ const MenuItemButton = styled.button<{ disabled?: boolean; aiContext?: boolean }
       transform: translateY(-50%);
       width: 2px;
       height: 16px;
-      background: var(--accent-ai, #00d4ff);
+      background: var(--color-primary);
       border-radius: 1px;
     }
   `}
@@ -158,8 +159,8 @@ const MenuItemButton = styled.button<{ disabled?: boolean; aiContext?: boolean }
 
 const MenuSeparator = styled.div`
   height: 1px;
-  background: var(--border-primary);
-  margin: var(--spacing-xs) 0;
+  background: #454545;
+  margin: 4px 0;
 `;
 
 const AIIndicator = styled.div`
@@ -211,7 +212,7 @@ export const MenuSystem: React.FC<MenuSystemProps> = ({ items, onAction }) => {
   }, []);
 
   const handleMenuClick = (item: MenuItem, event: React.MouseEvent) => {
-    if (item.submenu) {
+    if (item.submenu && item.submenu.length > 0) {
       const rect = event.currentTarget.getBoundingClientRect();
       setMenuPosition({
         x: rect.left,
@@ -221,7 +222,7 @@ export const MenuSystem: React.FC<MenuSystemProps> = ({ items, onAction }) => {
     } else if (item.action) {
       item.action();
       setActiveMenu(null);
-    } else if (onAction) {
+    } else if (onAction && item.id) {
       onAction(item.id);
       setActiveMenu(null);
     }
@@ -229,7 +230,7 @@ export const MenuSystem: React.FC<MenuSystemProps> = ({ items, onAction }) => {
 
   const handleMenuItemClick = (item: MenuItem) => {
     if (item.disabled) return;
-    
+
     if (item.action) {
       item.action();
     } else if (onAction) {
@@ -259,7 +260,7 @@ export const MenuSystem: React.FC<MenuSystemProps> = ({ items, onAction }) => {
     );
   };
 
-  const hasAIContext = items.some(item => 
+  const hasAIContext = items.some(item =>
     item.submenu?.some(subItem => subItem.aiContext) || item.aiContext
   );
 
@@ -275,13 +276,6 @@ export const MenuSystem: React.FC<MenuSystemProps> = ({ items, onAction }) => {
           <span>{item.label}</span>
         </MenuButton>
       ))}
-      
-      {hasAIContext && (
-        <AIIndicator>
-          <span className="ai-icon">AI</span>
-          <span>AI</span>
-        </AIIndicator>
-      )}
 
       {items.map(item => (
         item.submenu && (
@@ -336,18 +330,18 @@ export const defaultMenuItems: MenuItem[] = [
   },
   {
     id: 'ai',
-    label: 'AI Assistant',
+    label: 'AI',
     submenu: [
-      { id: 'ai-chat', label: 'Open AI Chat', shortcut: 'Ctrl+Shift+A', aiContext: true },
+      { id: 'ai-chat', label: 'Open Chat', shortcut: 'Ctrl+Shift+A', aiContext: true },
       { id: 'ai-explain', label: 'Explain Code', shortcut: 'Ctrl+Shift+E', aiContext: true },
-      { id: 'ai-refactor', label: 'AI Refactor', shortcut: 'Ctrl+Shift+R', aiContext: true },
+      { id: 'ai-refactor', label: 'Refactor', shortcut: 'Ctrl+Shift+R', aiContext: true },
       { id: 'ai-generate', label: 'Generate Code', shortcut: 'Ctrl+Shift+G', aiContext: true },
       { separator: true },
       { id: 'ai-review', label: 'Code Review', shortcut: 'Ctrl+Shift+V', aiContext: true },
       { id: 'ai-optimize', label: 'Optimize Code', shortcut: 'Ctrl+Shift+O', aiContext: true },
       { id: 'ai-test', label: 'Generate Tests', shortcut: 'Ctrl+Shift+T', aiContext: true },
       { separator: true },
-      { id: 'ai-settings', label: 'AI Settings', aiContext: true },
+      { id: 'ai-settings', label: 'Settings', aiContext: true },
     ]
   },
   {

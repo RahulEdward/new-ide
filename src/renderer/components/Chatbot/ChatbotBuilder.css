@@ -1,0 +1,370 @@
+.chatbot-builder {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: #1e1e1e;
+  color: #cccccc;
+}
+
+.builder-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  background: #252526;
+  border-bottom: 1px solid #3c3c3c;
+}
+
+.chatbot-name-input {
+  padding: 8px 12px;
+  background: #2d2d30;
+  border: 1px solid #3c3c3c;
+  border-radius: 6px;
+  color: #cccccc;
+  font-size: 16px;
+  font-weight: 600;
+  outline: none;
+  min-width: 300px;
+}
+
+.header-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.btn-primary, .btn-secondary {
+  padding: 8px 16px;
+  border: none;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+}
+
+.btn-secondary {
+  background: #2d2d30;
+  color: #cccccc;
+}
+
+.btn-secondary:hover {
+  background: #3c3c3c;
+}
+
+.builder-tabs {
+  display: flex;
+  background: #252526;
+  border-bottom: 1px solid #3c3c3c;
+}
+
+.tab {
+  flex: 1;
+  padding: 12px;
+  border: none;
+  background: none;
+  color: #858585;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  position: relative;
+  transition: all 0.2s;
+}
+
+.tab:hover {
+  color: #cccccc;
+  background: #2a2d2e;
+}
+
+.tab.active {
+  color: #ffffff;
+  background: #1e1e1e;
+}
+
+.tab.active::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+}
+
+.builder-content {
+  flex: 1;
+  overflow: hidden;
+}
+
+/* Flow Designer */
+.flow-designer {
+  display: flex;
+  height: 100%;
+}
+
+.node-palette {
+  width: 200px;
+  padding: 16px;
+  background: #252526;
+  border-right: 1px solid #3c3c3c;
+  overflow-y: auto;
+}
+
+.node-palette h3 {
+  margin: 0 0 16px 0;
+  font-size: 14px;
+  color: #cccccc;
+}
+
+.palette-btn {
+  width: 100%;
+  padding: 12px;
+  margin-bottom: 8px;
+  background: #2d2d30;
+  border: 1px solid #3c3c3c;
+  border-radius: 6px;
+  color: #cccccc;
+  cursor: pointer;
+  font-size: 14px;
+  text-align: left;
+  transition: all 0.2s;
+}
+
+.palette-btn:hover {
+  background: #3c3c3c;
+  border-color: #667eea;
+  transform: translateX(4px);
+}
+
+.flow-canvas {
+  flex: 1;
+  background: #1e1e1e;
+}
+
+/* Intents Manager */
+.intents-manager {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.intents-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  background: #252526;
+  border-bottom: 1px solid #3c3c3c;
+}
+
+.intents-header h3 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.intents-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px;
+}
+
+.intent-card {
+  background: #252526;
+  border: 1px solid #3c3c3c;
+  border-radius: 8px;
+  padding: 16px;
+  margin-bottom: 16px;
+}
+
+.intent-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.intent-name {
+  flex: 1;
+  padding: 8px 12px;
+  background: #2d2d30;
+  border: 1px solid #3c3c3c;
+  border-radius: 6px;
+  color: #cccccc;
+  font-size: 14px;
+  font-weight: 600;
+  outline: none;
+}
+
+.btn-delete {
+  width: 32px;
+  height: 32px;
+  border: none;
+  background: #2d2d30;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 16px;
+  transition: all 0.2s;
+}
+
+.btn-delete:hover {
+  background: #f14c4c;
+}
+
+.intent-section {
+  margin-bottom: 16px;
+}
+
+.intent-section label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 12px;
+  color: #858585;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.phrases-list, .responses-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.phrase-item input,
+.response-item textarea {
+  width: 100%;
+  padding: 8px 12px;
+  background: #2d2d30;
+  border: 1px solid #3c3c3c;
+  border-radius: 6px;
+  color: #cccccc;
+  font-size: 14px;
+  font-family: inherit;
+  outline: none;
+  resize: vertical;
+}
+
+.btn-add {
+  padding: 8px 12px;
+  background: #2d2d30;
+  border: 1px dashed #3c3c3c;
+  border-radius: 6px;
+  color: #858585;
+  cursor: pointer;
+  font-size: 13px;
+  transition: all 0.2s;
+}
+
+.btn-add:hover {
+  background: #3c3c3c;
+  border-color: #667eea;
+  color: #cccccc;
+}
+
+/* Deploy Panel */
+.deploy-panel {
+  padding: 20px;
+  overflow-y: auto;
+}
+
+.deploy-panel h3 {
+  margin: 0 0 20px 0;
+  font-size: 18px;
+}
+
+.platform-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 16px;
+}
+
+.platform-card {
+  padding: 24px;
+  background: #252526;
+  border: 1px solid #3c3c3c;
+  border-radius: 8px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.platform-card:hover {
+  background: #2d2d30;
+  border-color: #667eea;
+  transform: translateY(-4px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.platform-icon {
+  font-size: 48px;
+  margin-bottom: 12px;
+}
+
+.platform-card h4 {
+  margin: 0 0 8px 0;
+  font-size: 16px;
+  color: #cccccc;
+}
+
+.platform-card p {
+  margin: 0;
+  font-size: 12px;
+  color: #858585;
+}
+
+/* Empty State */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  text-align: center;
+  padding: 32px;
+}
+
+.empty-icon {
+  font-size: 64px;
+  margin-bottom: 16px;
+  opacity: 0.5;
+}
+
+.empty-state p {
+  color: #858585;
+  margin-bottom: 16px;
+}
+
+/* Scrollbar */
+.node-palette::-webkit-scrollbar,
+.intents-list::-webkit-scrollbar,
+.deploy-panel::-webkit-scrollbar {
+  width: 8px;
+}
+
+.node-palette::-webkit-scrollbar-track,
+.intents-list::-webkit-scrollbar-track,
+.deploy-panel::-webkit-scrollbar-track {
+  background: #1e1e1e;
+}
+
+.node-palette::-webkit-scrollbar-thumb,
+.intents-list::-webkit-scrollbar-thumb,
+.deploy-panel::-webkit-scrollbar-thumb {
+  background: #424242;
+  border-radius: 4px;
+}
+
+.node-palette::-webkit-scrollbar-thumb:hover,
+.intents-list::-webkit-scrollbar-thumb:hover,
+.deploy-panel::-webkit-scrollbar-thumb:hover {
+  background: #4e4e4e;
+}

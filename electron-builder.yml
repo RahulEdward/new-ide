@@ -1,0 +1,138 @@
+appId: com.customide.app
+productName: Custom IDE
+copyright: Copyright © 2025 Custom IDE Team
+npmRebuild: false
+buildDependenciesFromSource: false
+
+directories:
+  output: release
+  buildResources: build
+
+files:
+  - dist/**/*
+  - node_modules/**/*
+  - package.json
+  - "!node_modules/node-pty/**/*"
+  - "!node_modules/sqlite3/**/*"
+
+asarUnpack:
+  - node_modules/node-pty/**/*
+  - node_modules/sqlite3/**/*
+
+# Auto-update configuration
+publish:
+  provider: github
+  owner: RahulEdward
+  repo: new-ide
+  releaseType: release
+
+# Windows Configuration
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+    - target: portable
+      arch:
+        - x64
+    - target: zip
+      arch:
+        - x64
+  icon: build/icon.ico
+  artifactName: ${productName}-${version}-${arch}.${ext}
+  publisherName: Custom IDE Team
+  verifyUpdateCodeSignature: true
+  sign: null
+  certificateSubjectName: null
+
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  deleteAppDataOnUninstall: true
+  createDesktopShortcut: always
+  createStartMenuShortcut: true
+  shortcutName: Custom IDE
+  include: build/installer.nsh
+
+# macOS Configuration
+mac:
+  target:
+    - target: dmg
+      arch:
+        - x64
+        - arm64
+    - target: zip
+  category: public.app-category.developer-tools
+  icon: build/icon.icns
+  hardenedRuntime: true
+  gatekeeperAssess: false
+  entitlements: build/entitlements.mac.plist
+  entitlementsInherit: build/entitlements.mac.plist
+  type: distribution
+  
+dmg:
+  title: ${productName} ${version}
+  icon: build/icon.icns
+  background: build/background.png
+  window:
+    width: 540
+    height: 380
+  contents:
+    - x: 140
+      y: 180
+      type: file
+    - x: 400
+      y: 180
+      type: link
+      path: /Applications
+
+# Linux Configuration
+linux:
+  target:
+    - target: AppImage
+      arch:
+        - x64
+        - arm64
+    - target: deb
+    - target: rpm
+    - target: snap
+  category: Development
+  icon: build/icons
+  synopsis: AI-Powered IDE
+  description: A modern IDE with AI capabilities
+  desktop:
+    Name: Custom IDE
+    Type: Application
+    Terminal: false
+    Categories: Development;IDE;
+
+appImage:
+  license: LICENSE
+  category: Development
+
+deb:
+  depends:
+    - gconf2
+    - gconf-service
+    - libnotify4
+    - libappindicator1
+    - libxtst6
+    - libnss3
+  afterInstall: build/linux-after-install.sh
+
+rpm:
+  depends:
+    - libXScrnSaver
+  afterInstall: build/linux-after-install.sh
+
+snap:
+  confinement: classic
+  grade: stable
+  summary: AI-Powered IDE
+  
+# Code Signing
+afterSign: scripts/notarize.js
+
+# Compression
+compression: maximum

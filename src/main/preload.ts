@@ -20,6 +20,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
     write: (terminalId: string, data: string) => ipcRenderer.invoke('terminal:write', terminalId, data),
     resize: (terminalId: string, cols: number, rows: number) => ipcRenderer.invoke('terminal:resize', terminalId, cols, rows),
     destroy: (terminalId: string) => ipcRenderer.invoke('terminal:destroy', terminalId),
+    kill: (terminalId: string) => ipcRenderer.invoke('terminal:kill', terminalId),
     executeCommand: (command: string, cwd?: string) => ipcRenderer.invoke('terminal:executeCommand', command, cwd),
     onData: (callback: (terminalId: string, data: string) => void) => {
       ipcRenderer.on('terminal:data', (_, terminalId, data) => callback(terminalId, data));
@@ -33,6 +34,10 @@ contextBridge.exposeInMainWorld('electronAPI', {
   git: {
     status: (repoPath: string) => ipcRenderer.invoke('git:status', repoPath),
     commit: (repoPath: string, message: string) => ipcRenderer.invoke('git:commit', repoPath, message),
+    addRemote: (repoPath: string, name: string, url: string) => ipcRenderer.invoke('git:addRemote', repoPath, name, url),
+    removeRemote: (repoPath: string, name: string) => ipcRenderer.invoke('git:removeRemote', repoPath, name),
+    getCommitHistory: (repoPath: string, maxCount?: number) => ipcRenderer.invoke('git:getCommitHistory', repoPath, maxCount),
+    getDiff: (repoPath: string, filePath?: string) => ipcRenderer.invoke('git:getDiff', repoPath, filePath),
     onStatusChange: (callback: (status: any) => void) => {
       ipcRenderer.on('git:status-change', (_, status) => callback(status));
     }
@@ -86,7 +91,12 @@ contextBridge.exposeInMainWorld('electronAPI', {
     onResponse: (callback: (response: any) => void) => {
       ipcRenderer.on('ai:response', (_, response) => callback(response));
     }
-  }
+  },
+
+  // Window control APIs
+  minimize: () => ipcRenderer.send('window:minimize'),
+  maximize: () => ipcRenderer.send('window:maximize'),
+  close: () => ipcRenderer.send('window:close')
 });
 
 // Type definitions for the exposed APIs
@@ -136,6 +146,9 @@ export interface ElectronAPI {
     generateCode: (prompt: string) => Promise<any>;
     onResponse: (callback: (response: any) => void) => void;
   };
+  minimize: () => void;
+  maximize: () => void;
+  close: () => void;
 }
 
 declare global {

@@ -1,0 +1,58 @@
+{
+  "id": "example-plugin",
+  "name": "Example Plugin",
+  "version": "1.0.0",
+  "description": "An example plugin demonstrating the plugin architecture",
+  "author": "Plugin Developer",
+  "category": "tool",
+  "main": "index.js",
+  "icon": "🔌",
+  "homepage": "https://example.com/plugin",
+  "repository": "https://github.com/example/plugin",
+  "license": "MIT",
+  "keywords": ["example", "demo", "plugin"],
+  "engines": {
+    "ide": "^1.0.0"
+  },
+  "dependencies": {},
+  "permissions": [
+    "workspace",
+    "commands",
+    "window"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "id": "example.helloWorld",
+        "title": "Hello World",
+        "category": "Example",
+        "icon": "👋"
+      },
+      {
+        "id": "example.showInfo",
+        "title": "Show Info",
+        "category": "Example",
+        "icon": "ℹ️"
+      }
+    ],
+    "languages": [
+      {
+        "id": "example-lang",
+        "extensions": [".ex"],
+        "aliases": ["Example Language", "exlang"]
+      }
+    ],
+    "menus": [
+      {
+        "commandId": "example.helloWorld",
+        "group": "navigation"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "example.helloWorld",
+        "key": "ctrl+shift+h"
+      }
+    ]
+  }
+}

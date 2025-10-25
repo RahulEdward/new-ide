@@ -245,6 +245,16 @@ export class GitService extends EventEmitter {
     }
   }
 
+  async removeRemote(repoPath: string, name: string): Promise<void> {
+    try {
+      const git = this.getGitInstance(repoPath);
+      await git.removeRemote(name);
+      this.emit('remote-removed', repoPath, name);
+    } catch (error) {
+      throw new Error(`Failed to remove remote: ${error.message}`);
+    }
+  }
+
   async getRemotes(repoPath: string): Promise<Array<{ name: string; refs: { fetch: string; push: string } }>> {
     try {
       const git = this.getGitInstance(repoPath);

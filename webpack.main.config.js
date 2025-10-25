@@ -20,7 +20,12 @@ module.exports = {
     rules: [
       {
         test: /\.ts$/,
-        use: 'ts-loader',
+        use: {
+          loader: 'ts-loader',
+          options: {
+            transpileOnly: true
+          }
+        },
         exclude: /node_modules/
       }
     ]
@@ -31,6 +36,7 @@ module.exports = {
   },
   externals: {
     'node-pty': 'commonjs node-pty',
-    'sqlite3': 'commonjs sqlite3'
+    'sqlite3': 'commonjs sqlite3',
+    'fsevents': 'commonjs fsevents'
   }
 };
